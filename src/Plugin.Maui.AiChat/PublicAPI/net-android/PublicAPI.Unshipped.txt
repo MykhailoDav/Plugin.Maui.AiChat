@@ -54,6 +54,10 @@ Plugin.Maui.AiChat.AiChatStrings.ToolRunning.get -> string!
 Plugin.Maui.AiChat.AiChatStrings.ToolRunning.init -> void
 Plugin.Maui.AiChat.AiChatStrings.Yesterday.get -> string!
 Plugin.Maui.AiChat.AiChatStrings.Yesterday.init -> void
+Plugin.Maui.AiChat.AiChatView.CopyIcon.get -> Microsoft.Maui.Controls.ImageSource?
+Plugin.Maui.AiChat.AiChatView.CopyIcon.set -> void
+Plugin.Maui.AiChat.AiChatView.InputBackgroundColor.get -> Microsoft.Maui.Graphics.Color?
+Plugin.Maui.AiChat.AiChatView.InputBackgroundColor.set -> void
 Plugin.Maui.AiChat.AiChatView.Placeholder.get -> string?
 Plugin.Maui.AiChat.AiChatView.ShowTimestamps.get -> bool
 Plugin.Maui.AiChat.AiChatView.ShowTimestamps.set -> void
@@ -69,6 +73,8 @@ static Plugin.Maui.AiChat.AiChatStrings.operator !=(Plugin.Maui.AiChat.AiChatStr
 static Plugin.Maui.AiChat.AiChatStrings.operator ==(Plugin.Maui.AiChat.AiChatStrings? left, Plugin.Maui.AiChat.AiChatStrings? right) -> bool
 static Plugin.Maui.AiChat.AiChatStrings.Portuguese.get -> Plugin.Maui.AiChat.AiChatStrings!
 static Plugin.Maui.AiChat.AiChatStrings.Spanish.get -> Plugin.Maui.AiChat.AiChatStrings!
+static readonly Plugin.Maui.AiChat.AiChatView.CopyIconProperty -> Microsoft.Maui.Controls.BindableProperty!
+static readonly Plugin.Maui.AiChat.AiChatView.InputBackgroundColorProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly Plugin.Maui.AiChat.AiChatView.ShowTimestampsProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly Plugin.Maui.AiChat.AiChatView.StringsProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly Plugin.Maui.AiChat.MarkdownView.StringsProperty -> Microsoft.Maui.Controls.BindableProperty!

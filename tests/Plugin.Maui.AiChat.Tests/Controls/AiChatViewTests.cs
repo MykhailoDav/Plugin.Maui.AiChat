@@ -19,6 +19,9 @@ public class AiChatViewTests
         Assert.False(view.ShowTimestamps);
         Assert.Equal(Color.FromArgb("#512BD4"), view.AccentColor);
         Assert.Null(view.EmptyView);
+        Assert.Null(view.InputBackgroundColor);
+        Assert.Null(view.CopyIcon);
+        Assert.Equal(Color.FromArgb("#F4F4F5"), view.Input.Field.BackgroundColor);
         Assert.Equal("Message", view.Input.Editor.Placeholder);
         Assert.False(view.Input.Button.IsEnabled);
         Assert.Equal(0.4, view.Input.Button.Opacity);
@@ -44,6 +47,19 @@ public class AiChatViewTests
         Assert.Equal("Ask", view.Input.Editor.Placeholder);
         Assert.Equal(Colors.Teal, view.Input.Button.BackgroundColor);
         Assert.Same(empty, view.List.EmptyView);
+    }
+
+    [Fact]
+    public void Paints_the_message_field_with_its_input_background_until_it_is_cleared()
+    {
+        var view = new AiChatView { InputBackgroundColor = Colors.White };
+        Assert.Equal(Colors.White, view.Input.Field.BackgroundColor);
+
+        view.InputBackgroundColor = Colors.Ivory;
+        Assert.Equal(Colors.Ivory, view.Input.Field.BackgroundColor);
+
+        view.InputBackgroundColor = null;
+        Assert.Equal(Color.FromArgb("#F4F4F5"), view.Input.Field.BackgroundColor);
     }
 
     [Fact]

@@ -30,7 +30,7 @@ internal sealed class MarkdownCodeBlock : Border
         };
         ChatTheme.Apply(languageLabel, Label.TextColorProperty, ChatTheme.Muted);
 
-        CopyButton = new CopyButton(() => Code, style.Strings, style.Strings.CopyCode) { AutomationId = "AiChatCopyCode" };
+        CopyButton = new CopyButton(() => Code, style.Strings, style.Strings.CopyCode, "AiChatCopyCode");
 
         var header = new Grid { ColumnDefinitions = { new ColumnDefinition(GridLength.Star), new ColumnDefinition(GridLength.Auto) } };
         header.Add(languageLabel);

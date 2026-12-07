@@ -77,7 +77,8 @@ the tokens of a burst share it.
 ## The view
 
 - **Rows.** The template selector makes one template per kind, as recycling requires; each row binds to its item with
-  compiled bindings, and to the view (`AccentColor`) with the view as the source.
+  compiled bindings, and to the view (`AccentColor`, `CopyIcon`) with the view as the source. `CopyButton` is a grid:
+  an optional icon under a transparent button, so taps and screen readers always reach a button.
 - **Texts.** Rows hold state, never texts: a tool card binds to `Status` and the reasoning header to `Header` (expanded,
   streaming), and a `TextConverter` writes them with the view's `AiChatStrings`. Rows read the strings when they are
   created, so changing `Strings` gives the list a new template selector, which rebuilds them.

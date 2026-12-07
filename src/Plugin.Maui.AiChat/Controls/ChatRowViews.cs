@@ -33,7 +33,7 @@ internal sealed class ChatItemTemplateSelector : DataTemplateSelector
     };
 }
 
-/// <summary>When a message was sent, in muted text next to its Copy button, while the view shows timestamps.</summary>
+/// <summary>When a message was sent, in muted text next to its copy button, while the view shows timestamps.</summary>
 internal sealed class TimestampLabel : Label
 {
     internal TimestampLabel(AiChatView owner)
@@ -52,7 +52,7 @@ internal sealed class TimestampLabel : Label
     }
 }
 
-/// <summary>The user's message: a bubble in the accent color, on the right, with its time and Copy under it.</summary>
+/// <summary>The user's message: a bubble in the accent color, on the right, with its time and copy button under it.</summary>
 internal sealed class UserMessageView : ContentView
 {
     internal UserMessageView(AiChatView owner)
@@ -74,10 +74,8 @@ internal sealed class UserMessageView : ContentView
         Time.SetBinding(Label.TextProperty, static (UserMessageItem item) => item.CreatedAt, converter: TimestampLabel.Converter(owner));
 
         var strings = owner.Strings;
-        Copy = new CopyButton(() => (BindingContext as UserMessageItem)?.Text, strings, strings.CopyQuestion)
-        {
-            AutomationId = "AiChatCopyQuestion",
-        };
+        Copy = new CopyButton(() => (BindingContext as UserMessageItem)?.Text, strings, strings.CopyQuestion, "AiChatCopyQuestion");
+        Copy.SetBinding(CopyButton.IconProperty, static (AiChatView view) => view.CopyIcon, source: owner);
 
         // The button's own padding lines its text up with the bubble's edge.
         var footer = new HorizontalStackLayout { HorizontalOptions = LayoutOptions.End, Margin = new Thickness(0, 0, -8, 0), Children = { Time, Copy } };
@@ -93,7 +91,7 @@ internal sealed class UserMessageView : ContentView
     internal CopyButton Copy { get; }
 }
 
-/// <summary>The model's answer: Markdown across the width, and Copy and its time once it is complete.</summary>
+/// <summary>The model's answer: Markdown across the width, and its copy button and time once it is complete.</summary>
 internal sealed class AssistantMessageView : ContentView
 {
     internal AssistantMessageView(AiChatView owner)
@@ -103,10 +101,8 @@ internal sealed class AssistantMessageView : ContentView
         Markdown.SetBinding(MarkdownView.TextProperty, static (AssistantMessageItem item) => item.Text);
         Markdown.SetBinding(MarkdownView.IsStreamingProperty, static (AssistantMessageItem item) => item.IsStreaming);
 
-        Copy = new CopyButton(() => (BindingContext as AssistantMessageItem)?.Text, strings, strings.CopyAnswer)
-        {
-            AutomationId = "AiChatCopyAnswer",
-        };
+        Copy = new CopyButton(() => (BindingContext as AssistantMessageItem)?.Text, strings, strings.CopyAnswer, "AiChatCopyAnswer");
+        Copy.SetBinding(CopyButton.IconProperty, static (AiChatView view) => view.CopyIcon, source: owner);
 
         Time = new TimestampLabel(owner);
         Time.SetBinding(Label.TextProperty, static (AssistantMessageItem item) => item.CreatedAt, converter: TimestampLabel.Converter(owner));

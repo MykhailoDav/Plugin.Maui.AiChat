@@ -76,12 +76,12 @@ public class LocalizationTests
         Assert.Same(AiChatStrings.Spanish, reasoning.Body.Strings);
 
         var answer = Row<AssistantMessageView>(owner, new AssistantMessageItem("Hola", null, isStreaming: false));
-        Assert.Equal("Copiar", answer.Copy.Text);
-        Assert.Equal("Copiar respuesta", SemanticProperties.GetDescription(answer.Copy));
+        Assert.Equal("Copiar", answer.Copy.Button.Text);
+        Assert.Equal("Copiar respuesta", SemanticProperties.GetDescription(answer.Copy.Button));
         Assert.Same(AiChatStrings.Spanish, answer.Markdown.Strings);
 
         var question = Row<UserMessageView>(owner, new UserMessageItem("¿Quién vino?"));
-        Assert.Equal("Copiar mensaje", SemanticProperties.GetDescription(question.Copy));
+        Assert.Equal("Copiar mensaje", SemanticProperties.GetDescription(question.Copy.Button));
 
         var error = Row<ErrorView>(owner, new ErrorItem("Boom", canRetry: true));
         Assert.Equal("Reintentar", error.Retry.Text);
@@ -120,12 +120,12 @@ public class LocalizationTests
         using var platform = new PlatformActionsScope();
         var row = Row<UserMessageView>(new AiChatView(), new UserMessageItem("Who came by?"));
 
-        Assert.Equal("Copy", row.Copy.Text);
-        Click(row.Copy);
+        Assert.Equal("Copy", row.Copy.Button.Text);
+        Click(row.Copy.Button);
 
         Assert.Equal("Who came by?", Assert.Single(platform.Copied));
         row.BindingContext = null;
-        Click(row.Copy);
+        Click(row.Copy.Button);
         Assert.Single(platform.Copied);
     }
 
@@ -153,13 +153,13 @@ public class LocalizationTests
     public void Code_blocks_copy_in_the_language_of_the_markdown_view()
     {
         var view = new MarkdownView { Text = "```\ncode\n```" };
-        Assert.Equal("Copy", ((MarkdownCodeBlock)view.Blocks[0]).CopyButton.Text);
+        Assert.Equal("Copy", ((MarkdownCodeBlock)view.Blocks[0]).CopyButton.Button.Text);
 
         view.Strings = AiChatStrings.French;
 
         var code = (MarkdownCodeBlock)view.Blocks[0];
-        Assert.Equal("Copier", code.CopyButton.Text);
-        Assert.Equal("Copier le code", SemanticProperties.GetDescription(code.CopyButton));
+        Assert.Equal("Copier", code.CopyButton.Button.Text);
+        Assert.Equal("Copier le code", SemanticProperties.GetDescription(code.CopyButton.Button));
     }
 
     [Fact]

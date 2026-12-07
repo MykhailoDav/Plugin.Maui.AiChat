@@ -41,6 +41,15 @@ public partial class AiChatView : ContentView
     public static readonly BindableProperty AccentColorProperty = BindableProperty.Create(
         nameof(AccentColor), typeof(Color), typeof(AiChatView), ChatTheme.DefaultAccent);
 
+    /// <summary>Identifies the <see cref="InputBackgroundColor"/> bindable property.</summary>
+    public static readonly BindableProperty InputBackgroundColorProperty = BindableProperty.Create(
+        nameof(InputBackgroundColor), typeof(Color), typeof(AiChatView), null,
+        propertyChanged: static (bindable, _, _) => ((AiChatView)bindable).Input.RefreshColors());
+
+    /// <summary>Identifies the <see cref="CopyIcon"/> bindable property.</summary>
+    public static readonly BindableProperty CopyIconProperty = BindableProperty.Create(
+        nameof(CopyIcon), typeof(ImageSource), typeof(AiChatView), null);
+
     /// <summary>Identifies the <see cref="EmptyView"/> bindable property.</summary>
     public static readonly BindableProperty EmptyViewProperty = BindableProperty.Create(
         nameof(EmptyView), typeof(View), typeof(AiChatView), null,
@@ -117,7 +126,7 @@ public partial class AiChatView : ContentView
     }
 
     /// <summary>
-    /// Gets or sets whether messages show when they were sent, next to their Copy button: the time today, then
+    /// Gets or sets whether messages show when they were sent, next to their copy button: the time today, then
     /// "Yesterday", the weekday and the date (<see cref="AiChatStrings.Culture"/>). Messages without
     /// <see cref="Microsoft.Extensions.AI.ChatMessage.CreatedAt"/> show none. The default is <see langword="false"/>.
     /// </summary>
@@ -135,6 +144,27 @@ public partial class AiChatView : ContentView
     {
         get => (Color)GetValue(AccentColorProperty);
         set => SetValue(AccentColorProperty, value);
+    }
+
+    /// <summary>
+    /// Gets or sets the background of the message field, such as white on a tinted page. The default is
+    /// <see langword="null"/>: a light gray, or a dark gray in the dark theme.
+    /// </summary>
+    public Color? InputBackgroundColor
+    {
+        get => (Color?)GetValue(InputBackgroundColorProperty);
+        set => SetValue(InputBackgroundColorProperty, value);
+    }
+
+    /// <summary>
+    /// Gets or sets the icon of the copy buttons under messages, shown at 18 by 18 in place of the text Copy; they say
+    /// "Copied" for a moment after copying either way. Use an <see cref="AppThemeBinding"/> for an icon per theme. The
+    /// default is <see langword="null"/>, which shows the text (<see cref="AiChatStrings.Copy"/>).
+    /// </summary>
+    public ImageSource? CopyIcon
+    {
+        get => (ImageSource?)GetValue(CopyIconProperty);
+        set => SetValue(CopyIconProperty, value);
     }
 
     /// <summary>

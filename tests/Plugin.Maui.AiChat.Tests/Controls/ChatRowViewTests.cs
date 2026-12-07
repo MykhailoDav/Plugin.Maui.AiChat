@@ -66,8 +66,44 @@ public class ChatRowViewTests
 
         Assert.Equal("**Hi** there", row.Markdown.Text);
         Assert.True(row.Footer.IsVisible);
-        Click(row.Copy);
+        Click(row.Copy.Button);
         Assert.Equal("**Hi** there", Assert.Single(platform.Copied));
+    }
+
+    [Fact]
+    public void Copy_shows_the_views_icon_and_says_Copied_for_a_moment()
+    {
+        using var platform = new PlatformActionsScope();
+        var icon = ImageSource.FromFile("copy.png");
+        var owner = new AiChatView { CopyIcon = icon };
+        var answer = Row<AssistantMessageView>(owner, new AssistantMessageItem("Hi", null, isStreaming: false));
+        var question = Row<UserMessageView>(owner, new UserMessageItem("Who?"));
+
+        foreach (var copy in new[] { answer.Copy, question.Copy })
+        {
+            Assert.Same(icon, copy.IconView.Source);
+            Assert.True(copy.IconView.IsVisible);
+            Assert.Equal("", copy.Button.Text);
+        }
+
+        var seen = new List<(bool Icon, string Text)>();
+        answer.Copy.Button.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(Button.Text))
+            {
+                seen.Add((answer.Copy.IconView.IsVisible, answer.Copy.Button.Text));
+            }
+        };
+
+        Click(answer.Copy.Button);
+
+        Assert.Equal("Hi", Assert.Single(platform.Copied));
+        // The test dispatcher runs the delayed reset at once.
+        Assert.Equal([(false, "Copied"), (true, "")], seen);
+
+        owner.CopyIcon = null;
+        Assert.False(answer.Copy.IconView.IsVisible);
+        Assert.Equal("Copy", answer.Copy.Button.Text);
     }
 
     [Fact]
@@ -76,7 +112,7 @@ public class ChatRowViewTests
         using var platform = new PlatformActionsScope();
         var row = new AssistantMessageView(new AiChatView());
 
-        Click(row.Copy);
+        Click(row.Copy.Button);
 
         Assert.Empty(platform.Copied);
     }

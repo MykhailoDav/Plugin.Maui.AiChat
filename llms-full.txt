@@ -123,6 +123,8 @@ reflection (trimmed or AOT apps).
 | `EmptyView` | `View?` | `null` | Shown while the conversation is empty. Give it its own `BindingContext` (for example `{Binding Source={x:Reference Chat}, Path=BindingContext}`) for commands. |
 | `Strings` | `AiChatStrings` | `AiChatStrings.ForCulture(CultureInfo.CurrentUICulture)` when the view is created | The view's texts and date formats. Null is ignored. Changing it rebuilds the rows. |
 | `ShowTimestamps` | `bool` | `false` | Shows `ChatMessage.CreatedAt` next to Copy on questions and complete answers. |
+| `InputBackgroundColor` | `Color?` | `null` | Background of the message field; `null` is the theme's gray (`#F4F4F5` light, `#27272A` dark). |
+| `CopyIcon` | `ImageSource?` | `null` | Icon of the Copy buttons on questions and answers, 18×18, in place of the text `Strings.Copy`; after copying the button shows `Strings.Copied` for 2 s, then the icon. Use an `AppThemeBinding` for light and dark icons. Code blocks keep the text. |
 
 - Rows: user message (bubble with Copy under it), answer (Markdown with Copy once complete), reasoning (tap to open),
   tool card, error (with Retry for the latest failure). With `ShowTimestamps`, questions and complete answers show

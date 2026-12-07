@@ -50,28 +50,44 @@ internal sealed partial class ChatInputBar : ContentView
         row.Add(Editor);
         row.Add(Button, 1);
 
-        var field = new Border
+        Field = new Border
         {
             StrokeThickness = 1,
             StrokeShape = new RoundRectangle { CornerRadius = 22 },
             Padding = new Thickness(14, 2, 4, 2),
             Content = row,
         };
-        ChatTheme.Apply(field, BackgroundColorProperty, ChatTheme.Surface);
-        ChatTheme.ApplyBrush(field, Border.StrokeProperty, ChatTheme.Line);
+        ChatTheme.ApplyBrush(Field, Border.StrokeProperty, ChatTheme.Line);
 
         Padding = new Thickness(12, 6, 12, 10);
-        Content = field;
+        Content = Field;
+        RefreshColors();
         RefreshTexts();
         Refresh();
     }
 
     internal Editor Editor { get; }
 
+    /// <summary>The rounded frame around the field and the button.</summary>
+    internal Border Field { get; }
+
     /// <summary>Takes off what the platform draws around its text field, which the rounded field already frames.</summary>
     partial void StylePlatformEditor();
 
     internal Button Button { get; }
+
+    internal void RefreshColors()
+    {
+        if (_owner.InputBackgroundColor is { } color)
+        {
+            Field.RemoveBinding(BackgroundColorProperty);
+            Field.BackgroundColor = color;
+        }
+        else
+        {
+            ChatTheme.Apply(Field, BackgroundColorProperty, ChatTheme.Surface);
+        }
+    }
 
     internal void RefreshTexts() => Editor.Placeholder = _owner.Placeholder ?? _owner.Strings.Placeholder;
 

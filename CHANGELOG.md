@@ -15,6 +15,9 @@ All notable changes to this package are documented here. The format follows
 - `AiChatView.ShowTimestamps`: questions and answers show when they were sent (`10:15`, `Yesterday 18:40`, `Mon 18:40`,
   `Nov 24`, `Nov 24, 2025`). The session sets `ChatMessage.CreatedAt` on the messages it adds, so saved conversations
   keep the times.
+- `AiChatView.InputBackgroundColor`, the background of the message field.
+- `AiChatView.CopyIcon`: the Copy buttons under messages show an icon instead of the text, and still say "Copied" for a
+  moment after copying.
 
 ### Changed
 
