@@ -1,1 +1,75 @@
 #nullable enable
+override Plugin.Maui.AiChat.AiChatStrings.Equals(object? obj) -> bool
+override Plugin.Maui.AiChat.AiChatStrings.GetHashCode() -> int
+override Plugin.Maui.AiChat.AiChatStrings.ToString() -> string!
+Plugin.Maui.AiChat.AiChatStrings
+Plugin.Maui.AiChat.AiChatStrings.<Clone>$() -> Plugin.Maui.AiChat.AiChatStrings!
+Plugin.Maui.AiChat.AiChatStrings.AiChatStrings() -> void
+Plugin.Maui.AiChat.AiChatStrings.Approve.get -> string!
+Plugin.Maui.AiChat.AiChatStrings.Approve.init -> void
+Plugin.Maui.AiChat.AiChatStrings.Copied.get -> string!
+Plugin.Maui.AiChat.AiChatStrings.Copied.init -> void
+Plugin.Maui.AiChat.AiChatStrings.Copy.get -> string!
+Plugin.Maui.AiChat.AiChatStrings.Copy.init -> void
+Plugin.Maui.AiChat.AiChatStrings.CopyAnswer.get -> string!
+Plugin.Maui.AiChat.AiChatStrings.CopyAnswer.init -> void
+Plugin.Maui.AiChat.AiChatStrings.CopyCode.get -> string!
+Plugin.Maui.AiChat.AiChatStrings.CopyCode.init -> void
+Plugin.Maui.AiChat.AiChatStrings.CopyQuestion.get -> string!
+Plugin.Maui.AiChat.AiChatStrings.CopyQuestion.init -> void
+Plugin.Maui.AiChat.AiChatStrings.Culture.get -> System.Globalization.CultureInfo!
+Plugin.Maui.AiChat.AiChatStrings.Culture.init -> void
+Plugin.Maui.AiChat.AiChatStrings.DateFormat.get -> string!
+Plugin.Maui.AiChat.AiChatStrings.DateFormat.init -> void
+Plugin.Maui.AiChat.AiChatStrings.DateWithYearFormat.get -> string!
+Plugin.Maui.AiChat.AiChatStrings.DateWithYearFormat.init -> void
+Plugin.Maui.AiChat.AiChatStrings.Equals(Plugin.Maui.AiChat.AiChatStrings? other) -> bool
+Plugin.Maui.AiChat.AiChatStrings.Placeholder.get -> string!
+Plugin.Maui.AiChat.AiChatStrings.Placeholder.init -> void
+Plugin.Maui.AiChat.AiChatStrings.ReasoningHint.get -> string!
+Plugin.Maui.AiChat.AiChatStrings.ReasoningHint.init -> void
+Plugin.Maui.AiChat.AiChatStrings.Reject.get -> string!
+Plugin.Maui.AiChat.AiChatStrings.Reject.init -> void
+Plugin.Maui.AiChat.AiChatStrings.Retry.get -> string!
+Plugin.Maui.AiChat.AiChatStrings.Retry.init -> void
+Plugin.Maui.AiChat.AiChatStrings.Send.get -> string!
+Plugin.Maui.AiChat.AiChatStrings.Send.init -> void
+Plugin.Maui.AiChat.AiChatStrings.Stop.get -> string!
+Plugin.Maui.AiChat.AiChatStrings.Stop.init -> void
+Plugin.Maui.AiChat.AiChatStrings.Thinking.get -> string!
+Plugin.Maui.AiChat.AiChatStrings.Thinking.init -> void
+Plugin.Maui.AiChat.AiChatStrings.Thoughts.get -> string!
+Plugin.Maui.AiChat.AiChatStrings.Thoughts.init -> void
+Plugin.Maui.AiChat.AiChatStrings.ToolAwaitingApproval.get -> string!
+Plugin.Maui.AiChat.AiChatStrings.ToolAwaitingApproval.init -> void
+Plugin.Maui.AiChat.AiChatStrings.ToolCanceled.get -> string!
+Plugin.Maui.AiChat.AiChatStrings.ToolCanceled.init -> void
+Plugin.Maui.AiChat.AiChatStrings.ToolCompleted.get -> string!
+Plugin.Maui.AiChat.AiChatStrings.ToolCompleted.init -> void
+Plugin.Maui.AiChat.AiChatStrings.ToolFailed.get -> string!
+Plugin.Maui.AiChat.AiChatStrings.ToolFailed.init -> void
+Plugin.Maui.AiChat.AiChatStrings.ToolRejected.get -> string!
+Plugin.Maui.AiChat.AiChatStrings.ToolRejected.init -> void
+Plugin.Maui.AiChat.AiChatStrings.ToolRunning.get -> string!
+Plugin.Maui.AiChat.AiChatStrings.ToolRunning.init -> void
+Plugin.Maui.AiChat.AiChatStrings.Yesterday.get -> string!
+Plugin.Maui.AiChat.AiChatStrings.Yesterday.init -> void
+Plugin.Maui.AiChat.AiChatView.Placeholder.get -> string?
+Plugin.Maui.AiChat.AiChatView.ShowTimestamps.get -> bool
+Plugin.Maui.AiChat.AiChatView.ShowTimestamps.set -> void
+Plugin.Maui.AiChat.AiChatView.Strings.get -> Plugin.Maui.AiChat.AiChatStrings!
+Plugin.Maui.AiChat.AiChatView.Strings.set -> void
+Plugin.Maui.AiChat.MarkdownView.Strings.get -> Plugin.Maui.AiChat.AiChatStrings!
+Plugin.Maui.AiChat.MarkdownView.Strings.set -> void
+static Plugin.Maui.AiChat.AiChatStrings.English.get -> Plugin.Maui.AiChat.AiChatStrings!
+static Plugin.Maui.AiChat.AiChatStrings.ForCulture(System.Globalization.CultureInfo! culture) -> Plugin.Maui.AiChat.AiChatStrings!
+static Plugin.Maui.AiChat.AiChatStrings.French.get -> Plugin.Maui.AiChat.AiChatStrings!
+static Plugin.Maui.AiChat.AiChatStrings.German.get -> Plugin.Maui.AiChat.AiChatStrings!
+static Plugin.Maui.AiChat.AiChatStrings.operator !=(Plugin.Maui.AiChat.AiChatStrings? left, Plugin.Maui.AiChat.AiChatStrings? right) -> bool
+static Plugin.Maui.AiChat.AiChatStrings.operator ==(Plugin.Maui.AiChat.AiChatStrings? left, Plugin.Maui.AiChat.AiChatStrings? right) -> bool
+static Plugin.Maui.AiChat.AiChatStrings.Portuguese.get -> Plugin.Maui.AiChat.AiChatStrings!
+static Plugin.Maui.AiChat.AiChatStrings.Spanish.get -> Plugin.Maui.AiChat.AiChatStrings!
+static readonly Plugin.Maui.AiChat.AiChatView.ShowTimestampsProperty -> Microsoft.Maui.Controls.BindableProperty!
+static readonly Plugin.Maui.AiChat.AiChatView.StringsProperty -> Microsoft.Maui.Controls.BindableProperty!
+static readonly Plugin.Maui.AiChat.MarkdownView.StringsProperty -> Microsoft.Maui.Controls.BindableProperty!
+*REMOVED*Plugin.Maui.AiChat.AiChatView.Placeholder.get -> string!

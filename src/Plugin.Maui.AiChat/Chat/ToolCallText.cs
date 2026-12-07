@@ -2,13 +2,15 @@ using System.Globalization;
 using System.Text;
 using System.Text.Json;
 using Microsoft.Extensions.AI;
-using Plugin.Maui.AiChat.Theming;
 
 namespace Plugin.Maui.AiChat.Chat;
 
 /// <summary>The name and the arguments of a tool call, as the card shows them.</summary>
 internal static class ToolCallText
 {
+    /// <summary>The name of a hosted tool whose content type says nothing more.</summary>
+    internal const string GenericToolName = "tool";
+
     internal static string NameOf(ToolCallContent call) => call switch
     {
         FunctionCallContent function => function.Name,
@@ -20,7 +22,7 @@ internal static class ToolCallText
     private static string HostedToolName(ToolCallContent call)
     {
         var name = call.GetType().Name.Replace("ToolCallContent", "", StringComparison.Ordinal);
-        return name.Length > 0 ? name : ChatStrings.Tool;
+        return name.Length > 0 ? name : GenericToolName;
     }
 
     internal static string ArgumentsOf(ToolCallContent call) => call switch

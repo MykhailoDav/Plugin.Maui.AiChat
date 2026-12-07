@@ -2,7 +2,6 @@ using System.ComponentModel;
 using Microsoft.Extensions.AI;
 using Plugin.Maui.AiChat.Chat;
 using Plugin.Maui.AiChat.Tests.TestHelpers;
-using Plugin.Maui.AiChat.Theming;
 
 namespace Plugin.Maui.AiChat.Tests.Chat;
 
@@ -90,13 +89,13 @@ public class ChatItemBuilderTests
         builder.ApplyUpdate(Update("a", new TextReasoningContent(", yes")));
         var reasoning = Assert.IsType<ReasoningItem>(Assert.Single(builder.Items));
         Assert.True(reasoning.IsStreaming);
-        Assert.Equal("▸ " + ChatStrings.Thinking, reasoning.Header);
+        Assert.Equal(new ReasoningHeader(IsExpanded: false, IsStreaming: true), reasoning.Header);
 
         builder.ApplyUpdate(Update("a", new TextContent("Answer")));
 
         Assert.Equal("Hmm, yes", reasoning.Text);
         Assert.False(reasoning.IsStreaming);
-        Assert.Equal("▸ " + ChatStrings.Thoughts, reasoning.Header);
+        Assert.Equal(new ReasoningHeader(IsExpanded: false, IsStreaming: false), reasoning.Header);
     }
 
     [Fact]
@@ -181,30 +180,9 @@ public class ChatItemBuilderTests
         Assert.Empty(raised);
 
         reasoning.IsExpanded = true;
-        Assert.Equal("▾ " + ChatStrings.Thoughts, reasoning.Header);
+        Assert.Equal(new ReasoningHeader(IsExpanded: true, IsStreaming: false), reasoning.Header);
         answer.IsStreaming = false;
         Assert.Equal(["IsExpanded", "Header", "IsStreaming", "IsComplete"], raised);
-    }
-
-    [Fact]
-    public void Names_each_tool_status()
-    {
-        var expected = new Dictionary<ToolCallStatus, string>
-        {
-            [ToolCallStatus.AwaitingApproval] = ChatStrings.ToolAwaitingApproval,
-            [ToolCallStatus.Running] = ChatStrings.ToolRunning,
-            [ToolCallStatus.Completed] = ChatStrings.ToolCompleted,
-            [ToolCallStatus.Failed] = ChatStrings.ToolFailed,
-            [ToolCallStatus.Rejected] = ChatStrings.ToolRejected,
-            [ToolCallStatus.Canceled] = ChatStrings.ToolCanceled,
-        };
-
-        foreach (var (status, text) in expected)
-        {
-            var tool = new ToolCallItem(new FunctionCallContent("c", "f")) { Status = status };
-            Assert.Equal(text, tool.StatusText);
-            Assert.False(tool.HasArguments);
-        }
     }
 
     [Fact]

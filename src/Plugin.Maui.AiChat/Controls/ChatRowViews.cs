@@ -17,8 +17,8 @@ internal sealed class ChatItemTemplateSelector : DataTemplateSelector
     internal ChatItemTemplateSelector(AiChatView owner)
     {
         _user = new DataTemplate(() => owner.Track(new UserMessageView(owner)));
-        _assistant = new DataTemplate(() => owner.Track(new AssistantMessageView()));
-        _reasoning = new DataTemplate(() => owner.Track(new ReasoningView()));
+        _assistant = new DataTemplate(() => owner.Track(new AssistantMessageView(owner)));
+        _reasoning = new DataTemplate(() => owner.Track(new ReasoningView(owner)));
         _tool = new DataTemplate(() => owner.Track(new ToolCallView(owner)));
         _error = new DataTemplate(() => owner.Track(new ErrorView(owner)));
     }
@@ -33,7 +33,26 @@ internal sealed class ChatItemTemplateSelector : DataTemplateSelector
     };
 }
 
-/// <summary>The user's message: a bubble in the accent color, on the right.</summary>
+/// <summary>When a message was sent, in muted text next to its Copy button, while the view shows timestamps.</summary>
+internal sealed class TimestampLabel : Label
+{
+    internal TimestampLabel(AiChatView owner)
+    {
+        AutomationId = "AiChatTimestamp";
+        FontSize = 12;
+        VerticalTextAlignment = TextAlignment.Center;
+        ChatTheme.Apply(this, TextColorProperty, ChatTheme.Muted);
+        this.SetBinding(IsVisibleProperty, static (AiChatView view) => view.ShowTimestamps, source: owner);
+    }
+
+    internal static TextConverter<DateTimeOffset> Converter(AiChatView owner)
+    {
+        var strings = owner.Strings;
+        return new(sent => ChatTimestamp.Format(sent, owner.Time, strings));
+    }
+}
+
+/// <summary>The user's message: a bubble in the accent color, on the right, with its time and Copy under it.</summary>
 internal sealed class UserMessageView : ContentView
 {
     internal UserMessageView(AiChatView owner)
@@ -41,7 +60,7 @@ internal sealed class UserMessageView : ContentView
         var text = new Label { AutomationId = "AiChatUserMessage", TextColor = ChatTheme.OnAccent, FontSize = 16, LineBreakMode = LineBreakMode.WordWrap };
         text.SetBinding(Label.TextProperty, static (UserMessageItem item) => item.Text);
 
-        var bubble = new Border
+        Bubble = new Border
         {
             Padding = new Thickness(14, 9),
             StrokeThickness = 0,
@@ -49,34 +68,60 @@ internal sealed class UserMessageView : ContentView
             HorizontalOptions = LayoutOptions.End,
             Content = text,
         };
-        bubble.SetBinding(BackgroundColorProperty, static (AiChatView view) => view.AccentColor, source: owner);
+        Bubble.SetBinding(BackgroundColorProperty, static (AiChatView view) => view.AccentColor, source: owner);
+
+        Time = new TimestampLabel(owner);
+        Time.SetBinding(Label.TextProperty, static (UserMessageItem item) => item.CreatedAt, converter: TimestampLabel.Converter(owner));
+
+        var strings = owner.Strings;
+        Copy = new CopyButton(() => (BindingContext as UserMessageItem)?.Text, strings, strings.CopyQuestion)
+        {
+            AutomationId = "AiChatCopyQuestion",
+        };
+
+        // The button's own padding lines its text up with the bubble's edge.
+        var footer = new HorizontalStackLayout { HorizontalOptions = LayoutOptions.End, Margin = new Thickness(0, 0, -8, 0), Children = { Time, Copy } };
 
         Padding = new Thickness(48, 6, 12, 6);
-        Content = bubble;
+        Content = new VerticalStackLayout { Spacing = 2, Children = { Bubble, footer } };
     }
+
+    internal Border Bubble { get; }
+
+    internal Label Time { get; }
+
+    internal CopyButton Copy { get; }
 }
 
-/// <summary>The model's answer: Markdown across the width, and Copy once it is complete.</summary>
+/// <summary>The model's answer: Markdown across the width, and Copy and its time once it is complete.</summary>
 internal sealed class AssistantMessageView : ContentView
 {
-    internal AssistantMessageView()
+    internal AssistantMessageView(AiChatView owner)
     {
-        Markdown = new MarkdownView { AutomationId = "AiChatAnswer" };
+        var strings = owner.Strings;
+        Markdown = new MarkdownView { AutomationId = "AiChatAnswer", Strings = strings };
         Markdown.SetBinding(MarkdownView.TextProperty, static (AssistantMessageItem item) => item.Text);
         Markdown.SetBinding(MarkdownView.IsStreamingProperty, static (AssistantMessageItem item) => item.IsStreaming);
 
-        Copy = new CopyButton(() => (BindingContext as AssistantMessageItem)?.Text, ChatStrings.CopyAnswer)
+        Copy = new CopyButton(() => (BindingContext as AssistantMessageItem)?.Text, strings, strings.CopyAnswer)
         {
             AutomationId = "AiChatCopyAnswer",
-            HorizontalOptions = LayoutOptions.Start,
-            Margin = new Thickness(-8, 0, 0, 0),
         };
-        Copy.SetBinding(IsVisibleProperty, static (AssistantMessageItem item) => item.IsComplete);
 
-        Content = new VerticalStackLayout { Padding = new Thickness(12, 6), Spacing = 2, Children = { Markdown, Copy } };
+        Time = new TimestampLabel(owner);
+        Time.SetBinding(Label.TextProperty, static (AssistantMessageItem item) => item.CreatedAt, converter: TimestampLabel.Converter(owner));
+
+        Footer = new HorizontalStackLayout { HorizontalOptions = LayoutOptions.Start, Margin = new Thickness(-8, 0, 0, 0), Children = { Copy, Time } };
+        Footer.SetBinding(IsVisibleProperty, static (AssistantMessageItem item) => item.IsComplete);
+
+        Content = new VerticalStackLayout { Padding = new Thickness(12, 6), Spacing = 2, Children = { Markdown, Footer } };
     }
 
+    internal HorizontalStackLayout Footer { get; }
+
     internal MarkdownView Markdown { get; }
+
+    internal Label Time { get; }
 
     internal CopyButton Copy { get; }
 }
@@ -84,15 +129,20 @@ internal sealed class AssistantMessageView : ContentView
 /// <summary>The model's reasoning: a header that shows or hides it, in muted text.</summary>
 internal sealed class ReasoningView : ContentView
 {
-    internal ReasoningView()
+    internal ReasoningView(AiChatView owner)
     {
+        var strings = owner.Strings;
         Header = new Label { AutomationId = "AiChatReasoning", FontSize = 14 };
         ChatTheme.Apply(Header, Label.TextColorProperty, ChatTheme.Muted);
-        Header.SetBinding(Label.TextProperty, static (ReasoningItem item) => item.Header);
+        Header.SetBinding(
+            Label.TextProperty,
+            static (ReasoningItem item) => item.Header,
+            converter: new TextConverter<ReasoningHeader>(header =>
+                (header.IsExpanded ? "▾ " : "▸ ") + (header.IsStreaming ? strings.Thinking : strings.Thoughts)));
         Header.GestureRecognizers.Add(new TapGestureRecognizer { Command = new Command(Toggle) });
-        SemanticProperties.SetHint(Header, "Shows or hides the reasoning");
+        SemanticProperties.SetHint(Header, strings.ReasoningHint);
 
-        Body = new MarkdownView { FontSize = 14 };
+        Body = new MarkdownView { FontSize = 14, Strings = strings };
         ChatTheme.Apply(Body, MarkdownView.TextColorProperty, ChatTheme.Muted);
         Body.SetBinding(MarkdownView.TextProperty, static (ReasoningItem item) => item.Text);
         Body.SetBinding(MarkdownView.IsStreamingProperty, static (ReasoningItem item) => item.IsStreaming);
@@ -122,6 +172,7 @@ internal sealed class ToolCallView : ContentView
     internal ToolCallView(AiChatView owner)
     {
         _owner = owner;
+        var strings = owner.Strings;
 
         var name = new Label { FontSize = 14, FontAttributes = FontAttributes.Bold, FontFamily = MonospaceFont.Name };
         ChatTheme.Apply(name, Label.TextColorProperty, ChatTheme.Text);
@@ -129,7 +180,19 @@ internal sealed class ToolCallView : ContentView
 
         var status = new Label { AutomationId = "AiChatToolStatus", FontSize = 13, VerticalTextAlignment = TextAlignment.Center };
         ChatTheme.Apply(status, Label.TextColorProperty, ChatTheme.Muted);
-        status.SetBinding(Label.TextProperty, static (ToolCallItem item) => item.StatusText);
+        status.SetBinding(
+            Label.TextProperty,
+            static (ToolCallItem item) => item.Status,
+            converter: new TextConverter<ToolCallStatus>(value => value switch
+            {
+                ToolCallStatus.AwaitingApproval => strings.ToolAwaitingApproval,
+                ToolCallStatus.Running => strings.ToolRunning,
+                ToolCallStatus.Completed => strings.ToolCompleted,
+                ToolCallStatus.Failed => strings.ToolFailed,
+                ToolCallStatus.Rejected => strings.ToolRejected,
+                _ => strings.ToolCanceled,
+            }));
+        Status = status;
 
         var arguments = new Label { FontSize = 13, FontFamily = MonospaceFont.Name, LineBreakMode = LineBreakMode.WordWrap };
         ChatTheme.Apply(arguments, Label.TextColorProperty, ChatTheme.Muted);
@@ -137,11 +200,11 @@ internal sealed class ToolCallView : ContentView
         arguments.SetBinding(IsVisibleProperty, static (ToolCallItem item) => item.HasArguments);
         arguments.SetBinding(Label.MaxLinesProperty, static (ToolCallItem item) => item.ArgumentLines);
 
-        Approve = new Button { AutomationId = "AiChatApprove", Text = ChatStrings.Approve, FontAttributes = FontAttributes.Bold, TextColor = ChatTheme.OnAccent, FontSize = 14, CornerRadius = 16, Padding = new Thickness(16, 0), MinimumHeightRequest = 36 };
+        Approve = new Button { AutomationId = "AiChatApprove", Text = strings.Approve, FontAttributes = FontAttributes.Bold, TextColor = ChatTheme.OnAccent, FontSize = 14, CornerRadius = 16, Padding = new Thickness(16, 0), MinimumHeightRequest = 36 };
         Approve.SetBinding(BackgroundColorProperty, static (AiChatView view) => view.AccentColor, source: owner);
         Approve.Clicked += (_, _) => Respond(approved: true);
 
-        Reject = new Button { AutomationId = "AiChatReject", Text = ChatStrings.Reject, FontAttributes = FontAttributes.None, BackgroundColor = Colors.Transparent, BorderWidth = 1, FontSize = 14, CornerRadius = 16, Padding = new Thickness(16, 0), MinimumHeightRequest = 36 };
+        Reject = new Button { AutomationId = "AiChatReject", Text = strings.Reject, FontAttributes = FontAttributes.None, BackgroundColor = Colors.Transparent, BorderWidth = 1, FontSize = 14, CornerRadius = 16, Padding = new Thickness(16, 0), MinimumHeightRequest = 36 };
         ChatTheme.Apply(Reject, Button.TextColorProperty, ChatTheme.Text);
         ChatTheme.Apply(Reject, Button.BorderColorProperty, ChatTheme.Line);
         Reject.Clicked += (_, _) => Respond(approved: false);
@@ -166,6 +229,8 @@ internal sealed class ToolCallView : ContentView
         Padding = new Thickness(12, 4);
         Content = card;
     }
+
+    internal Label Status { get; }
 
     internal Button Approve { get; }
 
@@ -193,7 +258,7 @@ internal sealed class ErrorView : ContentView
         ChatTheme.Apply(message, Label.TextColorProperty, ChatTheme.ErrorText);
         message.SetBinding(Label.TextProperty, static (ErrorItem item) => item.Message);
 
-        Retry = new Button { AutomationId = "AiChatRetry", Text = ChatStrings.Retry, FontAttributes = FontAttributes.Bold, BackgroundColor = Colors.Transparent, FontSize = 14, Padding = new Thickness(0), HorizontalOptions = LayoutOptions.Start, MinimumHeightRequest = 32 };
+        Retry = new Button { AutomationId = "AiChatRetry", Text = owner.Strings.Retry, FontAttributes = FontAttributes.Bold, BackgroundColor = Colors.Transparent, FontSize = 14, Padding = new Thickness(0), HorizontalOptions = LayoutOptions.Start, MinimumHeightRequest = 32 };
         ChatTheme.Apply(Retry, Button.TextColorProperty, ChatTheme.ErrorText);
         Retry.SetBinding(IsVisibleProperty, static (ErrorItem item) => item.CanRetry);
         Retry.Clicked += OnRetryClicked;

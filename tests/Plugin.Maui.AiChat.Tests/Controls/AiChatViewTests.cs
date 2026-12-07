@@ -1,7 +1,6 @@
 using Microsoft.Extensions.AI;
 using Plugin.Maui.AiChat.Controls;
 using Plugin.Maui.AiChat.Tests.TestHelpers;
-using Plugin.Maui.AiChat.Theming;
 
 namespace Plugin.Maui.AiChat.Tests.Controls;
 
@@ -15,7 +14,9 @@ public class AiChatViewTests
         var view = new AiChatView();
 
         Assert.Null(view.Session);
-        Assert.Equal("Message", view.Placeholder);
+        Assert.Null(view.Placeholder);
+        Assert.Same(AiChatStrings.English, view.Strings);
+        Assert.False(view.ShowTimestamps);
         Assert.Equal(Color.FromArgb("#512BD4"), view.AccentColor);
         Assert.Null(view.EmptyView);
         Assert.Equal("Message", view.Input.Editor.Placeholder);
@@ -79,13 +80,13 @@ public class AiChatViewTests
         Assert.Equal("Hi", session.Messages[0].Text);
         Assert.Equal(ChatInputBar.StopGlyph, button.Text);
         Assert.True(button.IsEnabled);
-        Assert.Equal(ChatStrings.Stop, SemanticProperties.GetDescription(button));
+        Assert.Equal("Stop", SemanticProperties.GetDescription(button));
 
         Click(button);
 
         Assert.False(session.IsBusy);
         Assert.Equal(ChatInputBar.SendGlyph, button.Text);
-        Assert.Equal(ChatStrings.Send, SemanticProperties.GetDescription(button));
+        Assert.Equal("Send", SemanticProperties.GetDescription(button));
     }
 
     [Fact]

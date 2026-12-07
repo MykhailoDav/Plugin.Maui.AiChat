@@ -2,7 +2,6 @@ using Microsoft.Extensions.AI;
 using Plugin.Maui.AiChat.Chat;
 using Plugin.Maui.AiChat.Controls;
 using Plugin.Maui.AiChat.Tests.TestHelpers;
-using Plugin.Maui.AiChat.Theming;
 
 namespace Plugin.Maui.AiChat.Tests.Controls;
 
@@ -42,7 +41,7 @@ public class ChatRowViewTests
     {
         var owner = new AiChatView();
         var row = Row<UserMessageView>(owner, new UserMessageItem("Hello"));
-        var bubble = (Border)row.Content;
+        var bubble = row.Bubble;
 
         Assert.Equal("Hello", ((Label)bubble.Content!).Text);
         Assert.Equal(owner.AccentColor, bubble.BackgroundColor);
@@ -60,13 +59,13 @@ public class ChatRowViewTests
 
         Assert.Equal("**Hi**", row.Markdown.Text);
         Assert.True(row.Markdown.IsStreaming);
-        Assert.False(row.Copy.IsVisible);
+        Assert.False(row.Footer.IsVisible);
 
         item.Append(" there");
         item.IsStreaming = false;
 
         Assert.Equal("**Hi** there", row.Markdown.Text);
-        Assert.True(row.Copy.IsVisible);
+        Assert.True(row.Footer.IsVisible);
         Click(row.Copy);
         Assert.Equal("**Hi** there", Assert.Single(platform.Copied));
     }
@@ -75,7 +74,7 @@ public class ChatRowViewTests
     public void Copy_without_an_answer_copies_nothing()
     {
         using var platform = new PlatformActionsScope();
-        var row = new AssistantMessageView();
+        var row = new AssistantMessageView(new AiChatView());
 
         Click(row.Copy);
 
@@ -89,14 +88,14 @@ public class ChatRowViewTests
         var row = Row<ReasoningView>(new AiChatView(), item);
         var tap = (TapGestureRecognizer)row.Header.GestureRecognizers[0];
 
-        Assert.Equal("▸ " + ChatStrings.Thinking, row.Header.Text);
+        Assert.Equal("▸ Thinking…", row.Header.Text);
         Assert.False(row.Body.IsVisible);
         Assert.Equal("Because…", row.Body.Text);
         Assert.True(row.Body.IsStreaming);
 
         tap.Command!.Execute(null);
         Assert.True(row.Body.IsVisible);
-        Assert.Equal("▾ " + ChatStrings.Thinking, row.Header.Text);
+        Assert.Equal("▾ Thinking…", row.Header.Text);
 
         tap.Command.Execute(null);
         Assert.False(row.Body.IsVisible);

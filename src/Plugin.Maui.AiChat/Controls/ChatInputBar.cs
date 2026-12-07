@@ -26,7 +26,6 @@ internal sealed partial class ChatInputBar : ContentView
         };
         ChatTheme.Apply(Editor, Editor.TextColorProperty, ChatTheme.Text);
         ChatTheme.Apply(Editor, Editor.PlaceholderColorProperty, ChatTheme.Muted);
-        Editor.SetBinding(Editor.PlaceholderProperty, static (AiChatView view) => view.Placeholder, source: owner);
         Editor.TextChanged += (_, _) => Refresh();
         StylePlatformEditor();
 
@@ -63,6 +62,7 @@ internal sealed partial class ChatInputBar : ContentView
 
         Padding = new Thickness(12, 6, 12, 10);
         Content = field;
+        RefreshTexts();
         Refresh();
     }
 
@@ -73,12 +73,14 @@ internal sealed partial class ChatInputBar : ContentView
 
     internal Button Button { get; }
 
+    internal void RefreshTexts() => Editor.Placeholder = _owner.Placeholder ?? _owner.Strings.Placeholder;
+
     internal void Refresh()
     {
         var session = _owner.Session;
         var busy = session?.IsBusy == true;
         Button.Text = busy ? StopGlyph : SendGlyph;
-        SemanticProperties.SetDescription(Button, busy ? ChatStrings.Stop : ChatStrings.Send);
+        SemanticProperties.SetDescription(Button, busy ? _owner.Strings.Stop : _owner.Strings.Send);
         Button.IsEnabled = session is not null && (busy || !string.IsNullOrWhiteSpace(Editor.Text));
         Button.Opacity = Button.IsEnabled ? 1 : 0.4;
     }

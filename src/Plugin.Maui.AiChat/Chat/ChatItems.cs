@@ -1,6 +1,5 @@
 using System.ComponentModel;
 using Microsoft.Extensions.AI;
-using Plugin.Maui.AiChat.Theming;
 
 namespace Plugin.Maui.AiChat.Chat;
 
@@ -15,16 +14,20 @@ internal abstract class ChatItem : INotifyPropertyChanged
     protected void Raise(PropertyChangedEventArgs args) => PropertyChanged?.Invoke(this, args);
 }
 
-internal sealed class UserMessageItem(string text) : ChatItem
+internal sealed class UserMessageItem(string text, DateTimeOffset? createdAt = null) : ChatItem
 {
     public string Text { get; } = text;
+
+    /// <summary>When the message was sent, if the message says so.</summary>
+    public DateTimeOffset? CreatedAt { get; } = createdAt;
 }
 
 /// <summary>Text the model streams, appended in place while it arrives.</summary>
-internal abstract class StreamedTextItem(string text, object? messageKey, bool isStreaming) : ChatItem
+internal abstract class StreamedTextItem(string text, object? messageKey, bool isStreaming, DateTimeOffset? createdAt) : ChatItem
 {
     private static readonly PropertyChangedEventArgs TextChanged = new(nameof(Text));
     private static readonly PropertyChangedEventArgs IsStreamingChanged = new(nameof(IsStreaming));
+    private static readonly PropertyChangedEventArgs CreatedAtChanged = new(nameof(CreatedAt));
 
     private string _text = text;
 
@@ -45,6 +48,20 @@ internal abstract class StreamedTextItem(string text, object? messageKey, bool i
         }
     } = isStreaming;
 
+    /// <summary>When the text was written: the message's time, or the end of the response that streamed it.</summary>
+    public DateTimeOffset? CreatedAt
+    {
+        get;
+        set
+        {
+            if (field != value)
+            {
+                field = value;
+                Raise(CreatedAtChanged);
+            }
+        }
+    } = createdAt;
+
     /// <summary>The message the text belongs to: the update's message id while streaming, the message when loaded.</summary>
     internal object? MessageKey { get; } = messageKey;
 
@@ -57,8 +74,8 @@ internal abstract class StreamedTextItem(string text, object? messageKey, bool i
     protected abstract void OnIsStreamingChanged();
 }
 
-internal sealed class AssistantMessageItem(string text, object? messageKey, bool isStreaming)
-    : StreamedTextItem(text, messageKey, isStreaming)
+internal sealed class AssistantMessageItem(string text, object? messageKey, bool isStreaming, DateTimeOffset? createdAt = null)
+    : StreamedTextItem(text, messageKey, isStreaming, createdAt)
 {
     private static readonly PropertyChangedEventArgs IsCompleteChanged = new(nameof(IsComplete));
 
@@ -67,8 +84,8 @@ internal sealed class AssistantMessageItem(string text, object? messageKey, bool
     protected override void OnIsStreamingChanged() => Raise(IsCompleteChanged);
 }
 
-internal sealed class ReasoningItem(string text, object? messageKey, bool isStreaming)
-    : StreamedTextItem(text, messageKey, isStreaming)
+internal sealed class ReasoningItem(string text, object? messageKey, bool isStreaming, DateTimeOffset? createdAt = null)
+    : StreamedTextItem(text, messageKey, isStreaming, createdAt)
 {
     private static readonly PropertyChangedEventArgs IsExpandedChanged = new(nameof(IsExpanded));
     private static readonly PropertyChangedEventArgs HeaderChanged = new(nameof(Header));
@@ -87,10 +104,13 @@ internal sealed class ReasoningItem(string text, object? messageKey, bool isStre
         }
     }
 
-    public string Header => (IsExpanded ? "▾ " : "▸ ") + (IsStreaming ? ChatStrings.Thinking : ChatStrings.Thoughts);
+    /// <summary>What the header shows; the view writes it in its language.</summary>
+    public ReasoningHeader Header => new(IsExpanded, IsStreaming);
 
     protected override void OnIsStreamingChanged() => Raise(HeaderChanged);
 }
+
+internal readonly record struct ReasoningHeader(bool IsExpanded, bool IsStreaming);
 
 internal enum ToolCallStatus
 {
@@ -105,7 +125,6 @@ internal enum ToolCallStatus
 internal sealed class ToolCallItem(ToolCallContent call) : ChatItem
 {
     private static readonly PropertyChangedEventArgs StatusChanged = new(nameof(Status));
-    private static readonly PropertyChangedEventArgs StatusTextChanged = new(nameof(StatusText));
     private static readonly PropertyChangedEventArgs IsAwaitingApprovalChanged = new(nameof(IsAwaitingApproval));
     private static readonly PropertyChangedEventArgs ArgumentLinesChanged = new(nameof(ArgumentLines));
 
@@ -126,22 +145,11 @@ internal sealed class ToolCallItem(ToolCallContent call) : ChatItem
             {
                 field = value;
                 Raise(StatusChanged);
-                Raise(StatusTextChanged);
                 Raise(IsAwaitingApprovalChanged);
                 Raise(ArgumentLinesChanged);
             }
         }
     } = ToolCallStatus.Running;
-
-    public string StatusText => Status switch
-    {
-        ToolCallStatus.AwaitingApproval => ChatStrings.ToolAwaitingApproval,
-        ToolCallStatus.Running => ChatStrings.ToolRunning,
-        ToolCallStatus.Completed => ChatStrings.ToolCompleted,
-        ToolCallStatus.Failed => ChatStrings.ToolFailed,
-        ToolCallStatus.Rejected => ChatStrings.ToolRejected,
-        _ => ChatStrings.ToolCanceled,
-    };
 
     public bool IsAwaitingApproval => Status == ToolCallStatus.AwaitingApproval;
 

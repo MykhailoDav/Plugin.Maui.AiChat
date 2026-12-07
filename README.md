@@ -23,7 +23,11 @@ managed code, with no setup call and no framework to adopt.
   `ApprovalRequiredAIFunction` wait for **Approve** or **Reject**, through the standard `FunctionInvokingChatClient`.
 - **Reasoning** from models that send it shows as a collapsed *Thinking* section.
 - **Stop, Retry and Copy.** Send turns into Stop while an answer streams. A failed answer shows its error with Retry,
-  which runs the same request again. Every answer has Copy.
+  which runs the same request again. Every answer and every question has Copy.
+- **Your users' language.** The view's texts come in English, Spanish, Portuguese, French and German, follow the
+  device's language, and any of them can be replaced.
+- **Timestamps**, when you want them: the time today, then *Yesterday*, the weekday and the date. The session records
+  when each message was sent, so a saved conversation keeps them.
 - **A history you own.** `AiChatSession.Messages` is the standard `ChatMessage` list: save it with `AIJsonUtilities` and
   `Load` it back, approvals that were waiting included. Services that keep the conversation themselves (a
   `ConversationId`) get only the new messages.
@@ -192,9 +196,11 @@ if (File.Exists(path))
 | Property | Default | What it is |
 | --- | --- | --- |
 | `Session` | `null` | The conversation to show. Without one, the message field is disabled. |
-| `Placeholder` | `"Message"` | The hint in the empty message field. |
+| `Placeholder` | `null` | The hint in the empty message field. `null` takes it from `Strings` ("Message"). |
 | `AccentColor` | `#512BD4` | The user's messages, Send and Approve. White text goes on it. |
 | `EmptyView` | `null` | What shows while the conversation is empty, such as a greeting or suggested questions. |
+| `Strings` | the device's language | The view's texts (`AiChatStrings`), see below. |
+| `ShowTimestamps` | `false` | Shows when each message was sent, next to its Copy button. |
 
 An empty view with suggestions:
 
@@ -209,11 +215,37 @@ An empty view with suggestions:
 </chat:AiChatView>
 ```
 
+### Languages: `AiChatStrings`
+
+The view's own texts (Copy, Retry, Approve, Thinking and the others) and the way it writes dates come from an
+`AiChatStrings`. The package has `English`, `Spanish`, `Portuguese`, `French` and `German`; by default the view takes
+the one of the device's language (`CultureInfo.CurrentUICulture`), and English for any other language. Pick one, or
+change a few texts with `with`:
+
+```csharp
+chatView.Strings = AiChatStrings.Spanish with { Placeholder = "Pregúntame algo" };
+```
+
+For another language, set every text: `new AiChatStrings { Culture = new CultureInfo("it"), Copy = "Copia", … }`.
+`Culture` writes the times, weekdays and months, and `DateFormat` and `DateWithYearFormat` the dates of older messages.
+`MarkdownView` has the same `Strings` property, for the Copy button of code blocks.
+
+Errors that the chat client throws show their own message, which the view does not translate.
+
+### Timestamps
+
+With `ShowTimestamps="True"`, each question and each complete answer shows when it was sent: `10:15` today,
+`Yesterday 18:40`, `Mon 18:40` within the week, `Nov 24` this year and `Nov 24, 2025` before, in the language of
+`Strings`. The session sets `ChatMessage.CreatedAt` on every message it adds (an answer keeps the time its service
+sends), so the times are saved with `Messages`. Messages without `CreatedAt`, such as ones saved by an older version,
+show none.
+
 ### UI tests
 
 The parts of the view have automation ids, for Appium and other UI tests: `AiChatList`, `AiChatMessageField`,
-`AiChatSendButton`, and in the rows `AiChatUserMessage`, `AiChatAnswer`, `AiChatCopyAnswer`, `AiChatCopyCode`,
-`AiChatReasoning`, `AiChatToolStatus`, `AiChatApprove`, `AiChatReject`, `AiChatError` and `AiChatRetry`.
+`AiChatSendButton`, and in the rows `AiChatUserMessage`, `AiChatCopyQuestion`, `AiChatAnswer`, `AiChatCopyAnswer`,
+`AiChatCopyCode`, `AiChatTimestamp`, `AiChatReasoning`, `AiChatToolStatus`, `AiChatApprove`, `AiChatReject`,
+`AiChatError` and `AiChatRetry`.
 
 ## Markdown on its own: `MarkdownView`
 
@@ -228,6 +260,7 @@ The parts of the view have automation ids, for Appium and other UI tests: `AiCha
 | `TextColor` | theme | Near-black in the light theme, near-white in the dark one. |
 | `LinkColor` | theme | Violet, lighter in the dark theme. |
 | `FontSize` | `16` | Body text; headings and code scale from it. |
+| `Strings` | the device's language | The texts of the Copy button of code blocks (`AiChatStrings`). |
 
 It renders CommonMark with GitHub's pipe tables, strikethrough, task lists and autolinks. Single line breaks show as
 line breaks, as in chat apps. Long code lines wrap, and table columns share the width.
@@ -248,7 +281,6 @@ images are not loaded, their alt text shows instead; HTML shows as text.
   the Send button your `Button` style's *Disabled* state while there is nothing to send.
 - **Windows** is built and covered by the shared unit tests, but has not been checked on a device yet. Please
   [open an issue](https://github.com/MykhailoDav/Plugin.Maui.AiChat/issues) if something does not work there.
-- **Text in English.** The view's own texts (Copy, Retry, Approve, Thinking) are English in 0.x.
 
 ## Sample app
 

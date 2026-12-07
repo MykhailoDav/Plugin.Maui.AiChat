@@ -1,15 +1,24 @@
+using System.Globalization;
 using System.Runtime.CompilerServices;
 
 namespace Plugin.Maui.AiChat.Tests.TestHelpers;
 
 /// <summary>
 /// Lets MAUI controls be created without a running app: a <c>BindableObject</c> needs a dispatcher for the current
-/// thread, and the test host has none, so a synchronous one is registered before any test runs.
+/// thread, and the test host has none, so a synchronous one is registered before any test runs. The views take their
+/// texts from the UI culture, so the tests run in English whatever the machine's language.
 /// </summary>
 internal static class MauiTestEnvironment
 {
     [ModuleInitializer]
-    internal static void Initialize() => DispatcherProvider.SetCurrent(new SyncDispatcherProvider());
+    internal static void Initialize()
+    {
+        DispatcherProvider.SetCurrent(new SyncDispatcherProvider());
+        CultureInfo.DefaultThreadCurrentCulture = CultureInfo.GetCultureInfo("en-US");
+        CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.GetCultureInfo("en-US");
+        CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("en-US");
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("en-US");
+    }
 
     private sealed class SyncDispatcherProvider : IDispatcherProvider
     {

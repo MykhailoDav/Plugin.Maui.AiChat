@@ -78,6 +78,12 @@ the tokens of a burst share it.
 
 - **Rows.** The template selector makes one template per kind, as recycling requires; each row binds to its item with
   compiled bindings, and to the view (`AccentColor`) with the view as the source.
+- **Texts.** Rows hold state, never texts: a tool card binds to `Status` and the reasoning header to `Header` (expanded,
+  streaming), and a `TextConverter` writes them with the view's `AiChatStrings`. Rows read the strings when they are
+  created, so changing `Strings` gives the list a new template selector, which rebuilds them.
+- **Timestamps.** The session stamps `CreatedAt` on the messages it adds; the item builder copies it from loaded
+  messages and updates, and stamps an answer that streamed without one when the response ends. `ChatTimestamp` writes
+  it against the view's `TimeProvider`, in the zone of the device.
 - **Following the end.** The view scrolls to the last row when rows are added, when text grows and when a row's size
   changes (the platform measures a row after its content changes), at most once per render interval. `FollowEnd`
   decides whether to: an upward move of the offset that a row's shrink explains is layout; any other upward move is the

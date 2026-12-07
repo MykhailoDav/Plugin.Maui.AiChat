@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 using Plugin.Maui.AiChat.Controls;
 using Plugin.Maui.AiChat.Theming;
 
@@ -6,7 +7,8 @@ namespace Plugin.Maui.AiChat;
 
 /// <summary>
 /// A chat with an AI model: the conversation of an <see cref="AiChatSession"/>, streamed as Markdown, with tool
-/// calls, approvals and reasoning, and a message field with Send and Stop. Light and dark themes are built in.
+/// calls, approvals and reasoning, and a message field with Send and Stop. Light and dark themes are built in, and
+/// the texts follow the language of the device (<see cref="Strings"/>).
 /// </summary>
 /// <example>
 /// <code language="xaml"><![CDATA[
@@ -21,7 +23,19 @@ public partial class AiChatView : ContentView
 
     /// <summary>Identifies the <see cref="Placeholder"/> bindable property.</summary>
     public static readonly BindableProperty PlaceholderProperty = BindableProperty.Create(
-        nameof(Placeholder), typeof(string), typeof(AiChatView), ChatStrings.Placeholder);
+        nameof(Placeholder), typeof(string), typeof(AiChatView), null,
+        propertyChanged: static (bindable, _, _) => ((AiChatView)bindable).Input.RefreshTexts());
+
+    /// <summary>Identifies the <see cref="Strings"/> bindable property.</summary>
+    public static readonly BindableProperty StringsProperty = BindableProperty.Create(
+        nameof(Strings), typeof(AiChatStrings), typeof(AiChatView), null,
+        validateValue: static (_, value) => value is not null,
+        propertyChanged: static (bindable, _, _) => ((AiChatView)bindable).OnStringsChanged(),
+        defaultValueCreator: static _ => AiChatStrings.ForCulture(CultureInfo.CurrentUICulture));
+
+    /// <summary>Identifies the <see cref="ShowTimestamps"/> bindable property.</summary>
+    public static readonly BindableProperty ShowTimestampsProperty = BindableProperty.Create(
+        nameof(ShowTimestamps), typeof(bool), typeof(AiChatView), false);
 
     /// <summary>Identifies the <see cref="AccentColor"/> bindable property.</summary>
     public static readonly BindableProperty AccentColorProperty = BindableProperty.Create(
@@ -81,11 +95,36 @@ public partial class AiChatView : ContentView
         set => SetValue(SessionProperty, value);
     }
 
-    /// <summary>Gets or sets the hint in the empty message field. The default is "Message".</summary>
-    public string Placeholder
+    /// <summary>
+    /// Gets or sets the hint in the empty message field. The default is <see langword="null"/>: the
+    /// <see cref="AiChatStrings.Placeholder"/> of <see cref="Strings"/>, such as "Message".
+    /// </summary>
+    public string? Placeholder
     {
-        get => (string)GetValue(PlaceholderProperty);
+        get => (string?)GetValue(PlaceholderProperty);
         set => SetValue(PlaceholderProperty, value);
+    }
+
+    /// <summary>
+    /// Gets or sets the texts of the view, such as <see cref="AiChatStrings.Spanish"/>. The default is
+    /// <see cref="AiChatStrings.ForCulture"/> of <see cref="CultureInfo.CurrentUICulture"/> when the view is created.
+    /// Null is ignored.
+    /// </summary>
+    public AiChatStrings Strings
+    {
+        get => (AiChatStrings)GetValue(StringsProperty);
+        set => SetValue(StringsProperty, value);
+    }
+
+    /// <summary>
+    /// Gets or sets whether messages show when they were sent, next to their Copy button: the time today, then
+    /// "Yesterday", the weekday and the date (<see cref="AiChatStrings.Culture"/>). Messages without
+    /// <see cref="Microsoft.Extensions.AI.ChatMessage.CreatedAt"/> show none. The default is <see langword="false"/>.
+    /// </summary>
+    public bool ShowTimestamps
+    {
+        get => (bool)GetValue(ShowTimestampsProperty);
+        set => SetValue(ShowTimestampsProperty, value);
     }
 
     /// <summary>
@@ -113,6 +152,9 @@ public partial class AiChatView : ContentView
     internal ChatInputBar Input { get; }
 
     internal FollowEnd Follow => _follow;
+
+    /// <summary>The clock the timestamps are written against; replaceable for the tests.</summary>
+    internal TimeProvider Time { get; set; } = TimeProvider.System;
 
     /// <summary>Scrolls the list to the end of an item; replaceable because a list without a handler does not scroll.</summary>
     internal Action<int> ScrollToItem { get; set; }
@@ -147,6 +189,14 @@ public partial class AiChatView : ContentView
     {
         _follow.Follow();
         return Session!.SendAsync(text);
+    }
+
+    // The rows take their texts when they are created, so new templates rebuild them in the new language.
+    private void OnStringsChanged()
+    {
+        List.ItemTemplate = new ChatItemTemplateSelector(this);
+        Input.RefreshTexts();
+        Input.Refresh();
     }
 
     [ExcludeFromCodeCoverage(Justification = "Loaded needs a window; the UI tests cover it.")]

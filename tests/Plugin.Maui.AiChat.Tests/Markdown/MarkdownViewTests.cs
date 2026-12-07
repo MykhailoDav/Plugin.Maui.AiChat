@@ -146,7 +146,7 @@ public class MarkdownViewTests
     [Fact]
     public void Renders_a_list_item_whose_paragraph_has_no_inlines()
     {
-        var renderer = new MarkdownRenderer(new MarkdownStyle(16, null, null));
+        var renderer = new MarkdownRenderer(new MarkdownStyle(16, null, null, AiChatStrings.English));
         var item = new ListItemBlock(null!) { new ParagraphBlock() };
         var list = new ListBlock(null!) { BulletType = '-' };
         list.Add(item);
@@ -348,7 +348,7 @@ public class MarkdownViewTests
     [Fact]
     public void Renders_any_other_container_block_as_its_children()
     {
-        var renderer = new MarkdownRenderer(new MarkdownStyle(16, null, null));
+        var renderer = new MarkdownRenderer(new MarkdownStyle(16, null, null, AiChatStrings.English));
         var container = new TestContainer();
         var paragraph = new ParagraphBlock { Inline = new ContainerInline().AppendChild(new LiteralInline("inside")) };
         container.Add(paragraph);
@@ -360,7 +360,7 @@ public class MarkdownViewTests
     [Fact]
     public void Renders_unknown_inlines_as_their_text()
     {
-        var renderer = new MarkdownRenderer(new MarkdownStyle(16, null, null));
+        var renderer = new MarkdownRenderer(new MarkdownStyle(16, null, null, AiChatStrings.English));
         var inlines = new ContainerInline()
             .AppendChild(new LinkInline())
             .AppendChild(new ContainerInline().AppendChild(new LiteralInline("nested ")))

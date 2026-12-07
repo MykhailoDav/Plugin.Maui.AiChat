@@ -1,6 +1,5 @@
 using Plugin.Maui.AiChat.Markdown;
 using Plugin.Maui.AiChat.Tests.TestHelpers;
-using Plugin.Maui.AiChat.Theming;
 
 namespace Plugin.Maui.AiChat.Tests.Markdown;
 
@@ -69,6 +68,6 @@ public class MarkdownActionsTests
 
         Assert.Equal("line 1\nline 2", Assert.Single(platform.Copied));
         // The test dispatcher runs the delayed reset at once.
-        Assert.Equal([ChatStrings.Copied, ChatStrings.Copy], labels);
+        Assert.Equal(["Copied", "Copy"], labels);
     }
 }
