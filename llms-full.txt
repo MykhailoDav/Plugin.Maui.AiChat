@@ -5,8 +5,9 @@ the mistakes to avoid. Everything not listed here does not exist.
 
 ## Setup
 
-- Package: `dotnet add package Plugin.Maui.AiChat`. Needs .NET 10 and .NET MAUI 10 (`net10.0-android`, `-ios`,
-  `-maccatalyst`, `-windows10.0.19041.0`). Minimum Android 5.0, iOS 15, Mac Catalyst 15, Windows 10 1809.
+- Package: `dotnet add package Plugin.Maui.AiChat`. Needs .NET 10 with .NET MAUI 10, or .NET 11 with .NET MAUI 11
+  (`net10.0-*` and `net11.0-*`: `-android`, `-ios`, `-maccatalyst`, `-windows10.0.19041.0`). Minimum Android 5.0 (7.0 on
+  .NET 11), iOS 15, Mac Catalyst 15 (17 on .NET 11), Windows 10 1809.
 - No registration: there is no `UseAiChat()`; the views are made of standard MAUI controls.
 - Namespace: `Plugin.Maui.AiChat` (C#), `xmlns:chat="clr-namespace:Plugin.Maui.AiChat;assembly=Plugin.Maui.AiChat"`
   (XAML).

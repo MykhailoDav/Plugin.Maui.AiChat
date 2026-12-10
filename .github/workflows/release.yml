@@ -22,7 +22,7 @@ concurrency:
 
 # The workload set for the SDK in global.json.
 env:
-  DOTNET_WORKLOAD_VERSION: 10.0.400.1
+  DOTNET_WORKLOAD_VERSION: 11.0.101.1
   DOTNET_NOLOGO: true
   DOTNET_CLI_TELEMETRY_OPTOUT: true
 
@@ -57,6 +57,8 @@ jobs:
     - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
       with:
         global-json-file: global.json
+        # The unit tests also run on .NET 10, the library's other target.
+        dotnet-version: '10.0.x'
     - name: Install .NET MAUI
       run: dotnet workload install maui --version $env:DOTNET_WORKLOAD_VERSION
 

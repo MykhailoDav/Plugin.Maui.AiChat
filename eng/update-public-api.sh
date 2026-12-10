@@ -7,9 +7,9 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 project=src/Plugin.Maui.AiChat/Plugin.Maui.AiChat.csproj
-targets=(net10.0 net10.0-android net10.0-windows10.0.19041.0)
+targets=(net10.0 net10.0-android net10.0-windows10.0.19041.0 net11.0 net11.0-android net11.0-windows10.0.19041.0)
 if [[ "$(uname -s)" != "Linux" ]]; then
-  targets+=(net10.0-ios net10.0-maccatalyst)
+  targets+=(net10.0-ios net10.0-maccatalyst net11.0-ios net11.0-maccatalyst)
 fi
 
 for target in "${targets[@]}"; do

@@ -1,7 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <!-- Both .NET versions the library targets, each against the plain build of the library for it. -->
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
     <!-- xUnit v3 test projects are executables that run on Microsoft.Testing.Platform (see global.json). -->
     <OutputType>Exe</OutputType>
     <!-- Run on Microsoft.Testing.Platform even when the executable is started directly, so extensions such as coverlet load. -->
@@ -16,8 +17,8 @@
     <PackageReference Include="xunit.v3" />
     <!--
       Code coverage: dotnet test - -coverlet - -coverlet-threshold 100 - -coverlet-threshold-type line,branch - -coverlet-threshold-stat total
-      (without the spaces in the dashes; see AGENTS.md). testconfig.json limits it to the library's net10.0 build, which holds
-      all of the shared code.
+      (without the spaces in the dashes; see AGENTS.md). testconfig.json limits it to the library's plain build (net10.0 or
+      net11.0), which holds all of the shared code.
     -->
     <PackageReference Include="coverlet.MTP" />
     <PackageReference Include="Microsoft.Maui.Controls" />

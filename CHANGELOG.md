@@ -4,6 +4,18 @@ All notable changes to this package are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- .NET 11 and .NET MAUI 11: the package also targets `net11.0-android`, `net11.0-ios`, `net11.0-maccatalyst`,
+  `net11.0-windows10.0.19041.0` and `net11.0`, next to the .NET 10 targets, which are unchanged. On .NET 11 it needs
+  Microsoft.Maui.Controls 11.0.0 or later, Android 7.0 (API 24) and Mac Catalyst 17, as .NET 11 itself does.
+
+### Changed
+
+- Markdig 1.6.0.
+
 ## [1.0.1] - 2026-11-10
 
 ### Fixed

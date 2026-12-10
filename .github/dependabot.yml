@@ -2,8 +2,9 @@ version: 2
 
 updates:
   # NuGet packages (Directory.Packages.props). Minor and patch versions come in one pull request a week.
-  # The library's own Microsoft.Maui.Controls stays at the lowest MAUI 10 version (VersionOverride in its project), so
-  # apps on an older MAUI 10 can use it; do not raise that one with the others.
+  # The library compiles against the lowest Microsoft.Maui.Controls of MAUI 10 and of MAUI 11, and the lowest
+  # Microsoft.Extensions.AI.Abstractions it needs (VersionOverride in its project), so apps on older versions can use it;
+  # the versions here are what the tests and apps run on.
   - package-ecosystem: nuget
     directory: /
     schedule:

@@ -40,11 +40,11 @@ last answer took). The chat's own parts have the automation ids listed in the RE
 ## Setup
 
 - **Every platform:**
-  - the .NET 10 SDK with the MAUI workload;
+  - the .NET SDK in global.json with the MAUI workload;
   - Node.js 20 or later, then once `npm ci` in this folder. This installs Appium and its drivers here. The tests start
     this Appium themselves, listening on 127.0.0.1 only and with `APPIUM_HOME` set to this folder, so nothing is
     installed globally.
-- **iOS:** Xcode and the simulator the baselines were recorded on (iPhone 17). The first run builds Appium's
+- **iOS:** the Xcode the workload needs (27.2) and the simulator the baselines were recorded on (iPhone 17, iOS 27.2). The first run builds Appium's
   WebDriverAgent, which takes a few minutes.
 - **Android:** the Android SDK, Java 17 or later, and a running emulator. `run.sh` uses the running emulator by its
   serial, so a phone that is connected at the same time, for example over wireless debugging, is left alone. If Gboard
@@ -70,7 +70,7 @@ cd tests/Plugin.Maui.AiChat.UITests
 Or by hand (also on Windows):
 
 ```bash
-dotnet build tests/Plugin.Maui.AiChat.UITests.HostApp -f net10.0-android
+dotnet build tests/Plugin.Maui.AiChat.UITests.HostApp -f net11.0-android
 UITEST_PLATFORM=android UITEST_UDID=emulator-5554 dotnet test --project tests/Plugin.Maui.AiChat.UITests
 ```
 
