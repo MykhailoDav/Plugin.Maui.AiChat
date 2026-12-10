@@ -71,7 +71,12 @@ jobs:
       working-directory: tests/Plugin.Maui.AiChat.UITests
       env:
         APPIUM_HOME: ${{ github.workspace }}/tests/Plugin.Maui.AiChat.UITests
-      run: npx appium driver run xcuitest build-wda --name "$UITEST_DEVICE" --sdk "$UITEST_PLATFORM_VERSION"
+      # shortcut: build-wda of xcuitest driver 13.8.5 can exit with code 13 ("unsettled top-level await") after xcodebuild
+      # has built and signed the runner, so the step checks for the runner app instead of the exit code; go back to the
+      # plain command once the script exits cleanly.
+      run: |
+        npx appium driver run xcuitest build-wda --name "$UITEST_DEVICE" --sdk "$UITEST_PLATFORM_VERSION" || true
+        ls -d "$HOME"/Library/Developer/Xcode/DerivedData/WebDriverAgent-*/Build/Products/Debug-iphonesimulator/WebDriverAgentRunner-Runner.app
     - name: Build the host app
       run: dotnet build tests/Plugin.Maui.AiChat.UITests.HostApp -f net11.0-ios
     - name: Wait for the simulator
