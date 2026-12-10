@@ -26,7 +26,8 @@ public class ConversationTests : UITest
     [Test]
     public void SendButton_StopsTheAnswerWhileItStreams()
     {
-        App.OpenScenario("Streaming");
+        // A finite answer can end before a slow test run reaches Stop.
+        App.OpenScenario("Endless");
 
         App.Send("Tell me everything");
         Assert.That(App.WaitForText("IsBusy", "True"), Is.EqualTo("True"));

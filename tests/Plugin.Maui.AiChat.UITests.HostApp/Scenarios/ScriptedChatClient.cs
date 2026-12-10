@@ -23,6 +23,8 @@ public sealed class ScriptedChatClient(params Func<IList<ChatMessage>, IReadOnly
             await Task.Delay(Pace, cancellationToken);
             if (update.AdditionalProperties?.ContainsKey("fail") == true)
                 throw new HttpRequestException("The connection dropped.");
+            if (update.AdditionalProperties?.ContainsKey("hold") == true)
+                await Task.Delay(Timeout.Infinite, cancellationToken);
             yield return update;
         }
     }
@@ -48,4 +50,7 @@ public sealed class ScriptedChatClient(params Func<IList<ChatMessage>, IReadOnly
 
     /// <summary>An update that makes the stream throw when it is reached.</summary>
     public static ChatResponseUpdate Failure() => new() { AdditionalProperties = new() { ["fail"] = true } };
+
+    /// <summary>An update that makes the stream wait, when it is reached, until the answer is stopped.</summary>
+    public static ChatResponseUpdate Hold() => new() { AdditionalProperties = new() { ["hold"] = true } };
 }

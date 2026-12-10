@@ -31,6 +31,7 @@ last answer took). The chat's own parts have the automation ids listed in the RE
 | --- | --- |
 | `Short` | A one-line answer. |
 | `Streaming` | A long answer with every kind of block, which scrolls on a phone. |
+| `Endless` | An answer that keeps streaming until it is stopped. |
 | `Approval` | A `delete_file` tool that needs approval, then an answer that says what happened. |
 | `Failure` | An answer that fails halfway, then a whole one for Retry. |
 | `Restored` | A loaded conversation with reasoning, a tool card, a code block and a table, in the light theme. |

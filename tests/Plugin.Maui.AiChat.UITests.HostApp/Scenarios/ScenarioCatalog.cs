@@ -12,6 +12,8 @@ public static class ScenarioCatalog
     [
         new("Streaming", () => Page("Streaming", new ScriptedChatClient(_ => ScriptedChatClient.Text(Fixtures.LongAnswer)))),
         new("Short", () => Page("Short", new ScriptedChatClient(_ => ScriptedChatClient.Text(Fixtures.ShortAnswer)))),
+        // Streams until it is stopped, so a test can stop it however long its own steps take.
+        new("Endless", () => Page("Endless", new ScriptedChatClient(_ => [.. ScriptedChatClient.Text("The answer starts"), ScriptedChatClient.Hold()]))),
         new("Approval", Approval),
         new("Failure", () => Page("Failure", new ScriptedChatClient(
             _ => [.. ScriptedChatClient.Text("Half an ans"), ScriptedChatClient.Failure()],
