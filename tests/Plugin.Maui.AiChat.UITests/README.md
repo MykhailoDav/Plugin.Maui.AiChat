@@ -41,12 +41,12 @@ last answer took). The chat's own parts have the automation ids listed in the RE
 
 - **Every platform:**
   - the .NET SDK in global.json with the MAUI workload;
-  - Node.js 20 or later, then once `npm ci` in this folder. This installs Appium and its drivers here. The tests start
-    this Appium themselves, listening on 127.0.0.1 only and with `APPIUM_HOME` set to this folder, so nothing is
-    installed globally.
-- **iOS:** the Xcode the workload needs (27.2) and the simulator the baselines were recorded on (iPhone 17, iOS 27.2). The first run builds Appium's
-  WebDriverAgent, which takes a few minutes.
-- **Android:** the Android SDK, Java 17 or later, and a running emulator. `run.sh` uses the running emulator by its
+  - a Node.js that Appium 4 accepts: 22 from 22.22.2, 24 from 24.15, or 26 and later (not 25). Then once `npm ci` in
+    this folder. This installs Appium and its drivers here. The tests start this Appium themselves, listening on
+    127.0.0.1 only and with `APPIUM_HOME` set to this folder, so nothing is installed globally.
+- **iOS:** the Xcode the workload needs (27.2) and the simulator the baselines were recorded on (iPhone 17 with
+  iOS 27.2). The first run builds Appium's WebDriverAgent, which takes a few minutes.
+- **Android:** the Android SDK, Java 21 to 25 (what the workload accepts), and a running emulator. `run.sh` uses the running emulator by its
   serial, so a phone that is connected at the same time, for example over wireless debugging, is left alone. If Gboard
   offers a stylus tutorial when the message field is focused (after stylus input on that emulator), turn stylus
   handwriting off: `adb -s emulator-5554 shell settings put secure stylus_handwriting_enabled 0`.
