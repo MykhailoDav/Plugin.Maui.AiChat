@@ -2,11 +2,17 @@
   "name": "plugin-maui-aichat-uitests",
   "private": true,
   "description": "Appium and its drivers for the UI tests. The tests start this Appium with APPIUM_HOME set to this folder.",
+  "//": "appium-windows-driver 6.3.1 still declares Appium 3 as its peer; the override lets it install next to Appium 4. Remove it once a version for Appium 4 ships.",
   "devDependencies": {
-    "appium": "3.9.0",
-    "appium-mac2-driver": "4.5.1",
-    "appium-uiautomator2-driver": "8.7.3",
+    "appium": "4.0.2",
+    "appium-mac2-driver": "5.2.2",
+    "appium-uiautomator2-driver": "10.4.2",
     "appium-windows-driver": "6.3.1",
-    "appium-xcuitest-driver": "12.22.4"
+    "appium-xcuitest-driver": "13.8.5"
+  },
+  "overrides": {
+    "appium-windows-driver": {
+      "appium": "$appium"
+    }
   }
 }
