@@ -7,7 +7,7 @@ namespace Plugin.Maui.AiChat.UITests.HostApp.Scenarios;
 /// A chat client that answers the n-th request with the n-th script (the last one repeats), streaming each text in
 /// fixed pieces at a fixed pace, so every run of a test sees the same chat.
 /// </summary>
-public sealed class ScriptedChatClient(params Func<IList<ChatMessage>, IReadOnlyList<ChatResponseUpdate>>[] scripts) : IChatClient
+public sealed class ScriptedChatClient(params Func<IList<ChatMessage>, ChatResponseUpdate[]>[] scripts) : IChatClient
 {
     public static readonly TimeSpan Pace = TimeSpan.FromMilliseconds(30);
 
@@ -40,12 +40,12 @@ public sealed class ScriptedChatClient(params Func<IList<ChatMessage>, IReadOnly
     }
 
     /// <summary>The text as a model streams it: pieces of four characters.</summary>
-    public static IReadOnlyList<ChatResponseUpdate> Text(string text)
+    public static ChatResponseUpdate[] Text(string text)
     {
         var updates = new List<ChatResponseUpdate>();
         for (var i = 0; i < text.Length; i += 4)
             updates.Add(new ChatResponseUpdate(ChatRole.Assistant, text.Substring(i, Math.Min(4, text.Length - i))) { MessageId = "answer" });
-        return updates;
+        return [.. updates];
     }
 
     /// <summary>An update that makes the stream throw when it is reached.</summary>

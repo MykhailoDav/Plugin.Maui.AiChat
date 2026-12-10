@@ -8,7 +8,8 @@ public sealed record Scenario(string Name, Func<Page> Create);
 /// <summary>Every scenario of the host app. README.md in the UI test project lists what each one has.</summary>
 public static class ScenarioCatalog
 {
-    public static IReadOnlyList<Scenario> All { get; } =
+    // Arrays rather than read-only interfaces, which collection expressions cannot target on Windows (CsWinRT1032).
+    public static Scenario[] All { get; } =
     [
         new("Streaming", () => Page("Streaming", new ScriptedChatClient(_ => ScriptedChatClient.Text(Fixtures.LongAnswer)))),
         new("Short", () => Page("Short", new ScriptedChatClient(_ => ScriptedChatClient.Text(Fixtures.ShortAnswer)))),
