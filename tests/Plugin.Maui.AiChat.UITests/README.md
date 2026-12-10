@@ -53,7 +53,8 @@ last answer took). The chat's own parts have the automation ids listed in the RE
 - **Mac Catalyst:**
   - Xcode and macOS *Automation Mode*. To turn off the password prompt once, run `sudo automationmodetool enable-automationmode-without-authentication`.
   - Allow the terminal to control the computer (System Settings › Privacy & Security › Accessibility).
-- **Windows:** WinAppDriver (`appium-windows-driver` uses it) and Developer Mode.
+- **Windows:** nothing more: `appium-wincore-driver` drives the app through UI Automation, without WinAppDriver. The
+  Windows UI tests do not run in CI.
 
 ## Running
 
