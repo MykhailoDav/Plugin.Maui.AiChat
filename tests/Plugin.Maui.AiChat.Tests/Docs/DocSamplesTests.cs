@@ -103,7 +103,9 @@ public class DocSamplesTests
         try
         {
             // README: Saving the conversation.
+#pragma warning disable CA2263 // The sample also compiles on .NET 10, which has no generic GetTypeInfo<T>().
             var typeInfo = AIJsonUtilities.DefaultOptions.GetTypeInfo(typeof(IList<ChatMessage>));
+#pragma warning restore CA2263
 
             chat.ResponseCompleted += (_, _) =>
                 File.WriteAllText(path, JsonSerializer.Serialize(chat.Messages.ToList(), typeInfo));

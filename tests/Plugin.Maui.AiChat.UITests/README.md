@@ -31,6 +31,7 @@ last answer took). The chat's own parts have the automation ids listed in the RE
 | --- | --- |
 | `Short` | A one-line answer. |
 | `Streaming` | A long answer with every kind of block, which scrolls on a phone. |
+| `Endless` | An answer that keeps streaming until it is stopped. |
 | `Approval` | A `delete_file` tool that needs approval, then an answer that says what happened. |
 | `Failure` | An answer that fails halfway, then a whole one for Retry. |
 | `Restored` | A loaded conversation with reasoning, a tool card, a code block and a table, in the light theme. |
@@ -39,20 +40,21 @@ last answer took). The chat's own parts have the automation ids listed in the RE
 ## Setup
 
 - **Every platform:**
-  - the .NET 10 SDK with the MAUI workload;
-  - Node.js 20 or later, then once `npm ci` in this folder. This installs Appium and its drivers here. The tests start
-    this Appium themselves, listening on 127.0.0.1 only and with `APPIUM_HOME` set to this folder, so nothing is
-    installed globally.
-- **iOS:** Xcode and the simulator the baselines were recorded on (iPhone 17). The first run builds Appium's
-  WebDriverAgent, which takes a few minutes.
-- **Android:** the Android SDK, Java 17 or later, and a running emulator. `run.sh` uses the running emulator by its
+  - the .NET SDK in global.json with the MAUI workload;
+  - a Node.js that Appium 4 accepts: 22 from 22.22.2, 24 from 24.15, or 26 and later (not 25). Then once `npm ci` in
+    this folder. This installs Appium and its drivers here. The tests start this Appium themselves, listening on
+    127.0.0.1 only and with `APPIUM_HOME` set to this folder, so nothing is installed globally.
+- **iOS:** the Xcode the workload needs (27.2) and the simulator the baselines were recorded on (iPhone 17 with
+  iOS 27.2). The first run builds Appium's WebDriverAgent, which takes a few minutes.
+- **Android:** the Android SDK, Java 21 to 25 (what the workload accepts), and a running emulator. `run.sh` uses the running emulator by its
   serial, so a phone that is connected at the same time, for example over wireless debugging, is left alone. If Gboard
   offers a stylus tutorial when the message field is focused (after stylus input on that emulator), turn stylus
   handwriting off: `adb -s emulator-5554 shell settings put secure stylus_handwriting_enabled 0`.
 - **Mac Catalyst:**
   - Xcode and macOS *Automation Mode*. To turn off the password prompt once, run `sudo automationmodetool enable-automationmode-without-authentication`.
   - Allow the terminal to control the computer (System Settings › Privacy & Security › Accessibility).
-- **Windows:** WinAppDriver (`appium-windows-driver` uses it) and Developer Mode.
+- **Windows:** nothing more: `appium-wincore-driver` drives the app through UI Automation, without WinAppDriver. The
+  Windows UI tests do not run in CI.
 
 ## Running
 
@@ -69,7 +71,7 @@ cd tests/Plugin.Maui.AiChat.UITests
 Or by hand (also on Windows):
 
 ```bash
-dotnet build tests/Plugin.Maui.AiChat.UITests.HostApp -f net10.0-android
+dotnet build tests/Plugin.Maui.AiChat.UITests.HostApp -f net11.0-android
 UITEST_PLATFORM=android UITEST_UDID=emulator-5554 dotnet test --project tests/Plugin.Maui.AiChat.UITests
 ```
 

@@ -2,14 +2,15 @@
 
   <PropertyGroup>
     <!--
-      The plain net10.0 target holds only the shared code. The unit tests run against it without a device, and
-      NuGet uses it for net10.0 projects that are not MAUI apps.
+      .NET 10 (LTS, MAUI 10) and .NET 11 (MAUI 11), from the same code. The plain net10.0 and net11.0 targets hold only
+      the shared code. The unit tests run against them without a device, and NuGet uses them for projects that are not
+      MAUI apps.
     -->
-    <TargetFrameworks>net10.0;net10.0-android</TargetFrameworks>
+    <TargetFrameworks>net10.0;net10.0-android;net11.0;net11.0-android</TargetFrameworks>
     <!-- There are no iOS and Mac Catalyst workloads on Linux. -->
-    <TargetFrameworks Condition="!$([MSBuild]::IsOSPlatform('linux'))">$(TargetFrameworks);net10.0-ios;net10.0-maccatalyst</TargetFrameworks>
+    <TargetFrameworks Condition="!$([MSBuild]::IsOSPlatform('linux'))">$(TargetFrameworks);net10.0-ios;net10.0-maccatalyst;net11.0-ios;net11.0-maccatalyst</TargetFrameworks>
     <!-- The Windows App SDK builds only on Windows. -->
-    <TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('windows'))">$(TargetFrameworks);net10.0-windows10.0.19041.0</TargetFrameworks>
+    <TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('windows'))">$(TargetFrameworks);net10.0-windows10.0.19041.0;net11.0-windows10.0.19041.0</TargetFrameworks>
     <!-- eng/update-public-api.sh builds one target at a time, because dotnet format fixes only the first target. -->
     <TargetFrameworks Condition="'$(AICHAT_SINGLE_TARGET)' != ''">$(AICHAT_SINGLE_TARGET)</TargetFrameworks>
 
@@ -22,11 +23,14 @@
     <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">21.0</SupportedOSPlatformVersion>
     <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">15.0</SupportedOSPlatformVersion>
     <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'maccatalyst'">15.0</SupportedOSPlatformVersion>
+    <!-- .NET 11 raised its own minimums. -->
+    <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetFrameworkVersion('$(TargetFramework)')) == '11.0' and $([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">24.0</SupportedOSPlatformVersion>
+    <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetFrameworkVersion('$(TargetFramework)')) == '11.0' and $([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'maccatalyst'">17.0</SupportedOSPlatformVersion>
     <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</SupportedOSPlatformVersion>
     <TargetPlatformMinVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</TargetPlatformMinVersion>
     <!--
       The library has no Windows resources, so it needs no PRI files. Otherwise the Windows App SDK hands the PRI files
-      of the MAUI version the library compiles against (10.0.0) to every app that references the project, both as build
+      of the MAUI version the library compiles against (10.0.0 or 11.0.0) to every app that references the project, both as build
       output and unpacked into files, and an app on another MAUI version gets two different copies of MAUI's resources
       (PRI277).
     -->
@@ -48,7 +52,7 @@
 
     <!-- NuGet -->
     <PackageId>Plugin.Maui.AiChat</PackageId>
-    <Version>1.0.1</Version>
+    <Version>1.1.0</Version>
     <Title>AI chat view for .NET MAUI</Title>
     <Description>A drop-in AI chat view for .NET MAUI on any Microsoft.Extensions.AI IChatClient: streamed answers rendered as Markdown that does not flicker, tool calls with an approval step, reasoning, stop and retry. Includes a streaming-safe MarkdownView. Android, iOS, Mac Catalyst and Windows; no framework to adopt, pure managed code.</Description>
     <PackageTags>maui;dotnet-maui;ai;chat;chatbot;llm;openai;ollama;microsoft-extensions-ai;ichatclient;markdown;streaming</PackageTags>
@@ -62,21 +66,25 @@
 
   <ItemGroup>
     <!--
-      The lowest MAUI 10 version, so that any MAUI 10 app can use the package: a new app references the MauiVersion of
-      its workload, which is often older than the latest MAUI, and NuGet refuses a package that needs a newer one (NU1605).
-      Compiling against it also keeps the library off APIs that later versions added. The tests and apps run on the
-      version in Directory.Packages.props.
+      The lowest MAUI version of each .NET, so that any MAUI 10 or MAUI 11 app can use the package: a new app references
+      the MauiVersion of its workload, which is often older than the latest MAUI, and NuGet refuses a package that needs
+      a newer one (NU1605). Compiling against it also keeps the library off APIs that later versions added. The tests and
+      apps run on the versions in Directory.Packages.props.
     -->
-    <PackageReference Include="Microsoft.Maui.Controls" VersionOverride="10.0.0" />
-    <!-- 10.11.0 is the first version in which tool approval (ToolApprovalRequestContent) is not experimental. -->
-    <PackageReference Include="Microsoft.Extensions.AI.Abstractions" />
+    <PackageReference Include="Microsoft.Maui.Controls" VersionOverride="10.0.0" Condition="$([MSBuild]::GetTargetFrameworkVersion('$(TargetFramework)')) == '10.0'" />
+    <PackageReference Include="Microsoft.Maui.Controls" VersionOverride="11.0.0" Condition="$([MSBuild]::GetTargetFrameworkVersion('$(TargetFramework)')) == '11.0'" />
+    <!--
+      10.11.0 is the first version in which tool approval (ToolApprovalRequestContent) is not experimental. It stays the
+      floor on .NET 11 too, so an app is not pushed to a newer Microsoft.Extensions.AI; the tests run on a newer one.
+    -->
+    <PackageReference Include="Microsoft.Extensions.AI.Abstractions" VersionOverride="10.11.0" />
     <PackageReference Include="Markdig" />
     <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" PrivateAssets="all" />
   </ItemGroup>
 
   <!--
     Platform code is chosen by file suffix, so a feature's shared and platform files sit side by side:
-    *.android.cs, *.macios.cs (iOS and Mac Catalyst), *.windows.cs, and *.net.cs for the plain net10.0 target.
+    *.android.cs, *.macios.cs (iOS and Mac Catalyst), *.windows.cs, and *.net.cs for the plain net10.0 and net11.0 targets.
   -->
   <ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) != 'android'">
     <Compile Remove="**\*.android.cs" />

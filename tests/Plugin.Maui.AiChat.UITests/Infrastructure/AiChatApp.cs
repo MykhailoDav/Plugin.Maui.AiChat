@@ -92,9 +92,10 @@ public sealed class AiChatApp : IDisposable
 
             default:
                 options.PlatformName = "Windows";
-                options.AutomationName = "Windows";
+                // WinCore, which replaces the Windows driver (WinAppDriver) that Appium 4 no longer supports.
+                options.AutomationName = "Wincore";
                 options.DeviceName = "WindowsPC";
-                driver = new WindowsDriver(server, options, sessionTimeout);
+                driver = new WincoreDriver(server, options, sessionTimeout);
                 break;
         }
 

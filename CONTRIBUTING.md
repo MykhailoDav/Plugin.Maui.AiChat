@@ -25,7 +25,7 @@ To report a vulnerability, follow [SECURITY.md](SECURITY.md) instead.
 - **Android:** the Android SDK, installed with Visual Studio, Rider or Android Studio.
 - **iOS and Mac Catalyst:** a Mac with the Xcode version that the workload needs. CI uses the Xcode in
   [.github/workflows/ci.yml](.github/workflows/ci.yml).
-- **Windows:** the Windows target builds only on Windows. AGENTS.md shows how to compile it on another OS.
+- **Windows:** the Windows targets build only on Windows. AGENTS.md shows how to compile it on another OS.
 
 ## Building and testing
 

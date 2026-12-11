@@ -2,7 +2,7 @@
 
 > A NuGet AI chat for .NET MAUI (Android, iOS, Mac Catalyst, Windows) on any Microsoft.Extensions.AI `IChatClient`. It streams answers as Markdown that does not flicker, shows tool calls with Approve and Reject for `ApprovalRequiredAIFunction`, shows reasoning, and has Stop, Retry and Copy. The history is the standard `ChatMessage` list. A standalone `MarkdownView` renders streaming Markdown.
 
-Install with `dotnet add package Plugin.Maui.AiChat` (needs .NET 10). There is nothing to register in MauiProgram.cs. XAML namespace: `xmlns:chat="clr-namespace:Plugin.Maui.AiChat;assembly=Plugin.Maui.AiChat"`; the conversation is `AiChatSession` (keep it in the view model) and the view is `AiChatView Session="{Binding Chat}"`.
+Install with `dotnet add package Plugin.Maui.AiChat` (needs .NET 10 or .NET 11). There is nothing to register in MauiProgram.cs. XAML namespace: `xmlns:chat="clr-namespace:Plugin.Maui.AiChat;assembly=Plugin.Maui.AiChat"`; the conversation is `AiChatSession` (keep it in the view model) and the view is `AiChatView Session="{Binding Chat}"`.
 
 Before writing code with this package, read llms-full.txt: it lists every member with its default, the behavior rules that cause most bugs (for example, `SendAsync` does not throw when the client fails, and tools need `UseFunctionInvocation()` in the client pipeline), and the APIs that do not exist.
 

@@ -11,7 +11,7 @@ namespace Plugin.Maui.AiChat.Sample.Services;
 public sealed class ChatStore(IFileSystem fileSystem)
 {
     private static readonly JsonTypeInfo<IList<ChatMessage>> TypeInfo =
-        (JsonTypeInfo<IList<ChatMessage>>)AIJsonUtilities.DefaultOptions.GetTypeInfo(typeof(IList<ChatMessage>));
+        AIJsonUtilities.DefaultOptions.GetTypeInfo<IList<ChatMessage>>();
 
     private string FilePath => Path.Combine(fileSystem.AppDataDirectory, "conversation.json");
 

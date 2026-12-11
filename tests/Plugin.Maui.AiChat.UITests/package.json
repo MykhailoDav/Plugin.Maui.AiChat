@@ -3,10 +3,13 @@
   "private": true,
   "description": "Appium and its drivers for the UI tests. The tests start this Appium with APPIUM_HOME set to this folder.",
   "devDependencies": {
-    "appium": "3.9.0",
-    "appium-mac2-driver": "4.5.1",
-    "appium-uiautomator2-driver": "8.7.3",
-    "appium-windows-driver": "6.3.1",
-    "appium-xcuitest-driver": "12.22.4"
+    "appium": "4.0.2",
+    "appium-mac2-driver": "5.2.2",
+    "appium-uiautomator2-driver": "10.4.2",
+    "appium-wincore-driver": "6.1.1",
+    "appium-xcuitest-driver": "13.8.5"
+  },
+  "allowScripts": {
+    "koffi@3.4.0": true
   }
 }

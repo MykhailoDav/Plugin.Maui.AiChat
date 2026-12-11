@@ -36,7 +36,7 @@ public static class Fixtures
     public const string ShortAnswer = "Short answer.";
 
     /// <summary>A finished conversation with a reasoning section, a tool card, Markdown and a code block.</summary>
-    public static IReadOnlyList<ChatMessage> Conversation() =>
+    public static ChatMessage[] Conversation() =>
     [
         new(ChatRole.User, "What's the weather in Kyiv, and how do I print it in C#?"),
         new(ChatRole.Assistant, [new TextReasoningContent("The user wants the weather and a code sample.")]),

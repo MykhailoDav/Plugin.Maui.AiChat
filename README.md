@@ -40,15 +40,15 @@ managed code, with no setup call and no framework to adopt.
 dotnet add package Plugin.Maui.AiChat
 ```
 
-There is nothing to register in `MauiProgram.cs`. The package needs .NET 10 with .NET MAUI 10, and supports these
-platform versions:
+There is nothing to register in `MauiProgram.cs`. The package works with .NET 10 and .NET MAUI 10, and with .NET 11 and
+.NET MAUI 11. These are the lowest platform versions; .NET 11 itself needs newer Android and Mac Catalyst:
 
-| Platform | Minimum version |
-| --- | --- |
-| Android | 5.0 (API 21) |
-| iOS | 15 |
-| Mac Catalyst | 15 |
-| Windows | 10 version 1809 (10.0.17763) |
+| Platform | .NET 10 | .NET 11 |
+| --- | --- | --- |
+| Android | 5.0 (API 21) | 7.0 (API 24) |
+| iOS | 15 | 15 |
+| Mac Catalyst | 15 | 17 |
+| Windows | 10 version 1809 (10.0.17763) | 10 version 1809 (10.0.17763) |
 
 ## Quick start
 
@@ -262,7 +262,7 @@ works offline with a demo model that streams canned answers, and with any OpenAI
 | Model | The demo model, or OpenAI, Ollama and other OpenAI-compatible endpoints, with the key in secure storage |
 
 ```bash
-dotnet build samples/Plugin.Maui.AiChat.Sample -t:Run -f net10.0-android
+dotnet build samples/Plugin.Maui.AiChat.Sample -t:Run -f net11.0-android
 ```
 
 ## For AI coding assistants

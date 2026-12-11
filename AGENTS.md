@@ -11,7 +11,7 @@ that streams in. The views are made of standard MAUI controls, with no handlers 
 | Path | What it is |
 | --- | --- |
 | `src/Plugin.Maui.AiChat` | The library. |
-| `tests/Plugin.Maui.AiChat.Tests` | Unit tests (xUnit v3, `net10.0`). They cover all of the shared code. |
+| `tests/Plugin.Maui.AiChat.Tests` | Unit tests (xUnit v3, `net10.0` and `net11.0`). They cover all of the shared code. |
 | `tests/Plugin.Maui.AiChat.UITests.HostApp` | The app the UI tests drive. Every page is a scenario on a scripted chat client. |
 | `tests/Plugin.Maui.AiChat.UITests` | Appium UI tests (NUnit), screenshot baselines and Appium itself (`package.json`). |
 | `samples/Plugin.Maui.AiChat.Sample` | The sample app: an offline demo model, OpenAI-compatible endpoints, a Markdown playground. |
@@ -36,16 +36,16 @@ cd tests/Plugin.Maui.AiChat.UITests && npm ci && ./run.sh ios           # UI tes
 dotnet pack src/Plugin.Maui.AiChat -c Release -o artifacts              # NuGet package
 ```
 
-The Windows target builds by default only on Windows. To compile it on macOS or Linux, run:
+The Windows targets build by default only on Windows. To compile one on macOS or Linux, run:
 
 ```bash
-AICHAT_SINGLE_TARGET=net10.0-windows10.0.19041.0 dotnet build src/Plugin.Maui.AiChat -p:EnableWindowsTargeting=true
+AICHAT_SINGLE_TARGET=net11.0-windows10.0.19041.0 dotnet build src/Plugin.Maui.AiChat -p:EnableWindowsTargeting=true
 ```
 
 ## Conventions
 
 - **Platform code by file suffix.** `*.android.cs`, `*.macios.cs` (iOS and Mac Catalyst), `*.windows.cs` and `*.net.cs`
-  (the plain `net10.0` target) compile only for their target. Every other `.cs` file is shared.
+  (the plain `net10.0` and `net11.0` targets) compile only for their target. Every other `.cs` file is shared.
 - **Decisions belong in shared code.** Platform files are thin adapters. The only ones are the monospace font name, the
   Android window's keyboard mode and the Android scroll to the end; the clipboard and the launcher go through
   `PlatformActions`.
@@ -80,7 +80,7 @@ These came from the UI tests; the unit tests cannot see them.
 ## Tests
 
 - **Write the failing test first**, then the code.
-- **Unit tests** run on `net10.0` without a device. The coverage gate is 100% line and branch for the shared code.
+- **Unit tests** run on `net10.0` and `net11.0` without a device. The coverage gate is 100% line and branch for the shared code.
   `ScriptedChatClient` answers with scripted streams; tool approval is tested against the real
   `FunctionInvokingChatClient`.
 - **UI tests** check what only a device shows: the keyboard, scrolling, following the end, taps in list rows, and
