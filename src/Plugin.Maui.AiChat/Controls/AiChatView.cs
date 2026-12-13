@@ -46,6 +46,21 @@ public partial class AiChatView : ContentView
         nameof(InputBackgroundColor), typeof(Color), typeof(AiChatView), null,
         propertyChanged: static (bindable, _, _) => ((AiChatView)bindable).Input.RefreshColors());
 
+    /// <summary>Identifies the <see cref="InputBorderWidth"/> bindable property.</summary>
+    public static readonly BindableProperty InputBorderWidthProperty = BindableProperty.Create(
+        nameof(InputBorderWidth), typeof(double), typeof(AiChatView), 1.0,
+        propertyChanged: static (bindable, _, _) => ((AiChatView)bindable).Input.RefreshFrame());
+
+    /// <summary>Identifies the <see cref="InputShadow"/> bindable property.</summary>
+    public static readonly BindableProperty InputShadowProperty = BindableProperty.Create(
+        nameof(InputShadow), typeof(Shadow), typeof(AiChatView), null,
+        propertyChanged: static (bindable, _, _) => ((AiChatView)bindable).Input.RefreshFrame());
+
+    /// <summary>Identifies the <see cref="InputMinimumHeight"/> bindable property.</summary>
+    public static readonly BindableProperty InputMinimumHeightProperty = BindableProperty.Create(
+        nameof(InputMinimumHeight), typeof(double), typeof(AiChatView), -1.0,
+        propertyChanged: static (bindable, _, _) => ((AiChatView)bindable).Input.RefreshFrame());
+
     /// <summary>Identifies the <see cref="CopyIcon"/> bindable property.</summary>
     public static readonly BindableProperty CopyIconProperty = BindableProperty.Create(
         nameof(CopyIcon), typeof(ImageSource), typeof(AiChatView), null);
@@ -154,6 +169,36 @@ public partial class AiChatView : ContentView
     {
         get => (Color?)GetValue(InputBackgroundColorProperty);
         set => SetValue(InputBackgroundColorProperty, value);
+    }
+
+    /// <summary>
+    /// Gets or sets the width of the line around the message field; 0 takes it off, such as for a field with
+    /// <see cref="InputShadow"/>. The default is 1.
+    /// </summary>
+    public double InputBorderWidth
+    {
+        get => (double)GetValue(InputBorderWidthProperty);
+        set => SetValue(InputBorderWidthProperty, value);
+    }
+
+    /// <summary>
+    /// Gets or sets the shadow of the message field, such as a soft one with <see cref="InputBorderWidth"/> 0. The
+    /// default is <see langword="null"/>, no shadow.
+    /// </summary>
+    public Shadow? InputShadow
+    {
+        get => (Shadow?)GetValue(InputShadowProperty);
+        set => SetValue(InputShadowProperty, value);
+    }
+
+    /// <summary>
+    /// Gets or sets the least height of the message field, such as 56 to match the app's other fields; it still grows
+    /// with the text, and Send stays centered on that height. The default is -1: the height of one line of text.
+    /// </summary>
+    public double InputMinimumHeight
+    {
+        get => (double)GetValue(InputMinimumHeightProperty);
+        set => SetValue(InputMinimumHeightProperty, value);
     }
 
     /// <summary>

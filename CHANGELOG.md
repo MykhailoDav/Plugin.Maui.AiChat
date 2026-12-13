@@ -16,6 +16,8 @@ All notable changes to this package are documented here. The format follows
   `Nov 24`, `Nov 24, 2025`). The session sets `ChatMessage.CreatedAt` on the messages it adds, so saved conversations
   keep the times.
 - `AiChatView.InputBackgroundColor`, the background of the message field.
+- `AiChatView.InputBorderWidth`, `InputShadow` and `InputMinimumHeight`: a message field without its line, with a
+  shadow, or as tall as the app's other fields. Send stays centered on the least height.
 - `AiChatView.CopyIcon`: the Copy buttons under messages show an icon instead of the text, and still say "Copied" for a
   moment after copying.
 

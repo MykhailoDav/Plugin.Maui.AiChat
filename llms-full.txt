@@ -124,6 +124,9 @@ reflection (trimmed or AOT apps).
 | `Strings` | `AiChatStrings` | `AiChatStrings.ForCulture(CultureInfo.CurrentUICulture)` when the view is created | The view's texts and date formats. Null is ignored. Changing it rebuilds the rows. |
 | `ShowTimestamps` | `bool` | `false` | Shows `ChatMessage.CreatedAt` next to Copy on questions and complete answers. |
 | `InputBackgroundColor` | `Color?` | `null` | Background of the message field; `null` is the theme's gray (`#F4F4F5` light, `#27272A` dark). |
+| `InputBorderWidth` | `double` | `1` | Stroke of the message field's frame; `0` removes it. |
+| `InputShadow` | `Shadow?` | `null` | Shadow of the message field's frame (set it from a style with `<Setter.Value><Shadow .../></Setter.Value>`). |
+| `InputMinimumHeight` | `double` | `-1` | Minimum height of the message field; it still grows with the text up to the editor's 140 maximum. Send is centered on this height while the text fits it, with equal right and bottom distances. `-1` fits one line. |
 | `CopyIcon` | `ImageSource?` | `null` | Icon of the Copy buttons on questions and answers, 18×18, in place of the text `Strings.Copy`; after copying the button shows `Strings.Copied` for 2 s, then the icon. Use an `AppThemeBinding` for light and dark icons. Code blocks keep the text. |
 
 - Rows: user message (bubble with Copy under it), answer (Markdown with Copy once complete), reasoning (tap to open),

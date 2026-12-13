@@ -9,6 +9,9 @@ internal sealed partial class ChatInputBar : ContentView
     internal const string SendGlyph = "↑";
     internal const string StopGlyph = "■";
 
+    // The distance from Send to the field's right and bottom edges in a field of one line.
+    private const double ButtonGap = 4;
+
     private readonly AiChatView _owner;
 
     internal ChatInputBar(AiChatView owner)
@@ -41,7 +44,6 @@ internal sealed partial class ChatInputBar : ContentView
             FontSize = 18,
             TextColor = ChatTheme.OnAccent,
             VerticalOptions = LayoutOptions.End,
-            Margin = new Thickness(0, 0, 0, 2),
         };
         Button.SetBinding(BackgroundColorProperty, static (AiChatView view) => view.AccentColor, source: owner);
         Button.Clicked += async (_, _) => await PressAsync().ConfigureAwait(true);
@@ -52,7 +54,6 @@ internal sealed partial class ChatInputBar : ContentView
 
         Field = new Border
         {
-            StrokeThickness = 1,
             StrokeShape = new RoundRectangle { CornerRadius = 22 },
             Padding = new Thickness(14, 2, 4, 2),
             Content = row,
@@ -61,6 +62,7 @@ internal sealed partial class ChatInputBar : ContentView
 
         Padding = new Thickness(12, 6, 12, 10);
         Content = Field;
+        RefreshFrame();
         RefreshColors();
         RefreshTexts();
         Refresh();
@@ -87,6 +89,20 @@ internal sealed partial class ChatInputBar : ContentView
         {
             ChatTheme.Apply(Field, BackgroundColorProperty, ChatTheme.Surface);
         }
+    }
+
+    internal void RefreshFrame()
+    {
+        Field.StrokeThickness = _owner.InputBorderWidth;
+        // MAUI types Shadow as not null, though null is its default, no shadow. A local null also keeps the app's
+        // implicit Border style from giving the field one.
+        Field.Shadow = _owner.InputShadow!;
+        Field.MinimumHeightRequest = _owner.InputMinimumHeight;
+
+        // Send keeps one distance to the field's right and bottom edges, centered on the least height when the field
+        // has one, and stays at the bottom when the text grows.
+        var gap = Math.Max(ButtonGap, (_owner.InputMinimumHeight - Button.HeightRequest) / 2);
+        Button.Margin = new Thickness(0, 0, gap - Field.Padding.Right, gap - Field.Padding.Bottom);
     }
 
     internal void RefreshTexts() => Editor.Placeholder = _owner.Placeholder ?? _owner.Strings.Placeholder;

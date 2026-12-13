@@ -63,6 +63,49 @@ public class AiChatViewTests
     }
 
     [Fact]
+    public void Frames_the_message_field_with_a_thin_line_and_no_shadow_by_default()
+    {
+        var view = new AiChatView();
+
+        Assert.Null(view.InputShadow);
+        Assert.Equal(1, view.InputBorderWidth);
+        Assert.Equal(-1, view.InputMinimumHeight);
+        Assert.Null(view.Input.Field.Shadow);
+        Assert.Equal(1, view.Input.Field.StrokeThickness);
+        Assert.Equal(-1, view.Input.Field.MinimumHeightRequest);
+        Assert.Equal(new Thickness(0, 0, 0, 2), view.Input.Button.Margin);
+    }
+
+    [Fact]
+    public void Gives_the_message_field_its_shadow_and_border_width()
+    {
+        var shadow = new Shadow { Radius = 8, Opacity = 0.08f };
+        var view = new AiChatView { InputShadow = shadow, InputBorderWidth = 0 };
+
+        Assert.Same(shadow, view.Input.Field.Shadow);
+        Assert.Equal(0, view.Input.Field.StrokeThickness);
+
+        view.InputShadow = null;
+        view.InputBorderWidth = 2;
+        Assert.Null(view.Input.Field.Shadow);
+        Assert.Equal(2, view.Input.Field.StrokeThickness);
+    }
+
+    [Fact]
+    public void Centers_Send_in_a_taller_message_field_as_far_from_the_right_as_from_the_bottom()
+    {
+        var view = new AiChatView { InputMinimumHeight = 56 };
+
+        // A 36 button in a 56 field: 10 to the field's edges, of which its padding gives 4 on the right and 2 below.
+        Assert.Equal(56, view.Input.Field.MinimumHeightRequest);
+        Assert.Equal(new Thickness(0, 0, 6, 8), view.Input.Button.Margin);
+
+        view.InputMinimumHeight = 30;
+        Assert.Equal(30, view.Input.Field.MinimumHeightRequest);
+        Assert.Equal(new Thickness(0, 0, 0, 2), view.Input.Button.Margin);
+    }
+
+    [Fact]
     public void Shows_the_items_of_its_session()
     {
         var session = new AiChatSession(new ScriptedChatClient());
