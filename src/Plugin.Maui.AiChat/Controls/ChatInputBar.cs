@@ -54,7 +54,6 @@ internal sealed partial class ChatInputBar : ContentView
 
         Field = new Border
         {
-            StrokeShape = new RoundRectangle { CornerRadius = 22 },
             Padding = new Thickness(14, 2, 4, 2),
             Content = row,
         };
@@ -94,6 +93,7 @@ internal sealed partial class ChatInputBar : ContentView
     internal void RefreshFrame()
     {
         Field.StrokeThickness = _owner.InputBorderWidth;
+        Field.StrokeShape = new RoundRectangle { CornerRadius = _owner.InputCornerRadius };
         // MAUI types Shadow as not null, though null is its default, no shadow. A local null also keeps the app's
         // implicit Border style from giving the field one.
         Field.Shadow = _owner.InputShadow!;

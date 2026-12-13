@@ -1,4 +1,5 @@
 using Microsoft.Extensions.AI;
+using Microsoft.Maui.Controls.Shapes;
 using Plugin.Maui.AiChat.Controls;
 using Plugin.Maui.AiChat.Tests.TestHelpers;
 
@@ -70,6 +71,8 @@ public class AiChatViewTests
         Assert.Null(view.InputShadow);
         Assert.Equal(1, view.InputBorderWidth);
         Assert.Equal(-1, view.InputMinimumHeight);
+        Assert.Equal(22, view.InputCornerRadius);
+        Assert.Equal(new CornerRadius(22), Assert.IsType<RoundRectangle>(view.Input.Field.StrokeShape).CornerRadius);
         Assert.Null(view.Input.Field.Shadow);
         Assert.Equal(1, view.Input.Field.StrokeThickness);
         Assert.Equal(-1, view.Input.Field.MinimumHeightRequest);
@@ -89,6 +92,16 @@ public class AiChatViewTests
         view.InputBorderWidth = 2;
         Assert.Null(view.Input.Field.Shadow);
         Assert.Equal(2, view.Input.Field.StrokeThickness);
+    }
+
+    [Fact]
+    public void Rounds_the_message_field_with_its_corner_radius()
+    {
+        var view = new AiChatView { InputCornerRadius = 16 };
+        Assert.Equal(new CornerRadius(16), Assert.IsType<RoundRectangle>(view.Input.Field.StrokeShape).CornerRadius);
+
+        view.InputCornerRadius = 0;
+        Assert.Equal(new CornerRadius(0), Assert.IsType<RoundRectangle>(view.Input.Field.StrokeShape).CornerRadius);
     }
 
     [Fact]

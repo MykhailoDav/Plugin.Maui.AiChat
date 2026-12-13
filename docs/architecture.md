@@ -85,9 +85,9 @@ the tokens of a burst share it.
 - **Timestamps.** The session stamps `CreatedAt` on the messages it adds; the item builder copies it from loaded
   messages and updates, and stamps an answer that streamed without one when the response ends. `ChatTimestamp` writes
   it against the view's `TimeProvider`, in the zone of the device.
-- **The message field.** `ChatInputBar` is a `Border` around the `Editor` and Send; `InputBorderWidth`, `InputShadow`
-  and `InputMinimumHeight` go to that border. Send sits at the bottom, so it stays by the last line while the text
-  grows, and its margin centers it on the least height, as far from the right edge as from the bottom.
+- **The message field.** `ChatInputBar` is a `Border` around the `Editor` and Send; `InputBorderWidth`, `InputShadow`,
+  `InputMinimumHeight` and `InputCornerRadius` go to that border. Send sits at the bottom, so it stays by the last line
+  while the text grows, and its margin centers it on the least height, as far from the right edge as from the bottom.
 - **Following the end.** The view scrolls to the last row when rows are added, when text grows and when a row's size
   changes (the platform measures a row after its content changes), at most once per render interval. `FollowEnd`
   decides whether to: an upward move of the offset that a row's shrink explains is layout; any other upward move is the

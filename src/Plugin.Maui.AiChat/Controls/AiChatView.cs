@@ -61,6 +61,11 @@ public partial class AiChatView : ContentView
         nameof(InputMinimumHeight), typeof(double), typeof(AiChatView), -1.0,
         propertyChanged: static (bindable, _, _) => ((AiChatView)bindable).Input.RefreshFrame());
 
+    /// <summary>Identifies the <see cref="InputCornerRadius"/> bindable property.</summary>
+    public static readonly BindableProperty InputCornerRadiusProperty = BindableProperty.Create(
+        nameof(InputCornerRadius), typeof(double), typeof(AiChatView), 22.0,
+        propertyChanged: static (bindable, _, _) => ((AiChatView)bindable).Input.RefreshFrame());
+
     /// <summary>Identifies the <see cref="CopyIcon"/> bindable property.</summary>
     public static readonly BindableProperty CopyIconProperty = BindableProperty.Create(
         nameof(CopyIcon), typeof(ImageSource), typeof(AiChatView), null);
@@ -179,6 +184,16 @@ public partial class AiChatView : ContentView
     {
         get => (double)GetValue(InputBorderWidthProperty);
         set => SetValue(InputBorderWidthProperty, value);
+    }
+
+    /// <summary>
+    /// Gets or sets the radius of the message field's corners, such as 16 to match the app's other fields. The default
+    /// is 22, round ends on a field of one line.
+    /// </summary>
+    public double InputCornerRadius
+    {
+        get => (double)GetValue(InputCornerRadiusProperty);
+        set => SetValue(InputCornerRadiusProperty, value);
     }
 
     /// <summary>

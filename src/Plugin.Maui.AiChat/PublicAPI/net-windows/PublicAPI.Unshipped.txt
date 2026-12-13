@@ -60,6 +60,8 @@ Plugin.Maui.AiChat.AiChatView.InputBackgroundColor.get -> Microsoft.Maui.Graphic
 Plugin.Maui.AiChat.AiChatView.InputBackgroundColor.set -> void
 Plugin.Maui.AiChat.AiChatView.InputBorderWidth.get -> double
 Plugin.Maui.AiChat.AiChatView.InputBorderWidth.set -> void
+Plugin.Maui.AiChat.AiChatView.InputCornerRadius.get -> double
+Plugin.Maui.AiChat.AiChatView.InputCornerRadius.set -> void
 Plugin.Maui.AiChat.AiChatView.InputMinimumHeight.get -> double
 Plugin.Maui.AiChat.AiChatView.InputMinimumHeight.set -> void
 Plugin.Maui.AiChat.AiChatView.InputShadow.get -> Microsoft.Maui.Controls.Shadow?
@@ -82,6 +84,7 @@ static Plugin.Maui.AiChat.AiChatStrings.Spanish.get -> Plugin.Maui.AiChat.AiChat
 static readonly Plugin.Maui.AiChat.AiChatView.CopyIconProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly Plugin.Maui.AiChat.AiChatView.InputBackgroundColorProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly Plugin.Maui.AiChat.AiChatView.InputBorderWidthProperty -> Microsoft.Maui.Controls.BindableProperty!
+static readonly Plugin.Maui.AiChat.AiChatView.InputCornerRadiusProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly Plugin.Maui.AiChat.AiChatView.InputMinimumHeightProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly Plugin.Maui.AiChat.AiChatView.InputShadowProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly Plugin.Maui.AiChat.AiChatView.ShowTimestampsProperty -> Microsoft.Maui.Controls.BindableProperty!

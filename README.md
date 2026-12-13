@@ -204,6 +204,7 @@ if (File.Exists(path))
 | `InputBackgroundColor` | `null` | The background of the message field. `null` is a light gray (dark gray in the dark theme). |
 | `InputBorderWidth` | `1` | The line around the message field. `0` takes it off. |
 | `InputShadow` | `null` | A shadow under the message field, such as with `InputBorderWidth="0"`. |
+| `InputCornerRadius` | `22` | The radius of the message field's corners, such as `16`. |
 | `InputMinimumHeight` | `-1` | The least height of the message field, such as `56`. It still grows with the text. `-1` fits one line. |
 | `CopyIcon` | `null` | An icon for the Copy buttons under messages, shown at 18×18 in place of the text. After copying they say "Copied" for a moment. |
 
