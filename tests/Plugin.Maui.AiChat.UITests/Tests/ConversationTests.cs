@@ -62,7 +62,9 @@ public class ConversationTests : UITest
         App.Drag("AiChatList", new PointF(0.5f, 0.2f), new PointF(0.5f, 0.9f), TimeSpan.FromMilliseconds(300));
         Assert.That(App.WaitForText("LastStatus", "Completed", LongAnswer), Is.EqualTo("Completed"));
 
-        Assert.That(App.IsInList("AiChatUserMessage"), Is.True, "The list stays where the user scrolled to.");
+        // The question's Copy comes back into view first, under the bubble: the drag can stop between the two.
+        Assert.That(App.IsInList("AiChatUserMessage") || App.IsInList("AiChatCopyQuestion"), Is.True,
+            "The list stays where the user scrolled to.");
     }
 
     [Test]

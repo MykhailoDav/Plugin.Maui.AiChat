@@ -1,6 +1,5 @@
 using Plugin.Maui.AiChat.Markdown;
 using Plugin.Maui.AiChat.Tests.TestHelpers;
-using Plugin.Maui.AiChat.Theming;
 
 namespace Plugin.Maui.AiChat.Tests.Markdown;
 
@@ -57,18 +56,18 @@ public class MarkdownActionsTests
         var view = new MarkdownView { Text = "```\nline 1\nline 2\n```" };
         var code = (MarkdownCodeBlock)view.Blocks[0];
         var labels = new List<string>();
-        code.CopyButton.PropertyChanged += (_, e) =>
+        code.CopyButton.Button.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(Button.Text))
             {
-                labels.Add(code.CopyButton.Text);
+                labels.Add(code.CopyButton.Button.Text);
             }
         };
 
-        ((IButtonController)code.CopyButton).SendClicked();
+        ((IButtonController)code.CopyButton.Button).SendClicked();
 
         Assert.Equal("line 1\nline 2", Assert.Single(platform.Copied));
         // The test dispatcher runs the delayed reset at once.
-        Assert.Equal([ChatStrings.Copied, ChatStrings.Copy], labels);
+        Assert.Equal(["Copied", "Copy"], labels);
     }
 }

@@ -2,7 +2,6 @@ using Microsoft.Extensions.AI;
 using Plugin.Maui.AiChat.Chat;
 using Plugin.Maui.AiChat.Controls;
 using Plugin.Maui.AiChat.Tests.TestHelpers;
-using Plugin.Maui.AiChat.Theming;
 
 namespace Plugin.Maui.AiChat.Tests.Controls;
 
@@ -42,7 +41,7 @@ public class ChatRowViewTests
     {
         var owner = new AiChatView();
         var row = Row<UserMessageView>(owner, new UserMessageItem("Hello"));
-        var bubble = (Border)row.Content;
+        var bubble = row.Bubble;
 
         Assert.Equal("Hello", ((Label)bubble.Content!).Text);
         Assert.Equal(owner.AccentColor, bubble.BackgroundColor);
@@ -60,24 +59,60 @@ public class ChatRowViewTests
 
         Assert.Equal("**Hi**", row.Markdown.Text);
         Assert.True(row.Markdown.IsStreaming);
-        Assert.False(row.Copy.IsVisible);
+        Assert.False(row.Footer.IsVisible);
 
         item.Append(" there");
         item.IsStreaming = false;
 
         Assert.Equal("**Hi** there", row.Markdown.Text);
-        Assert.True(row.Copy.IsVisible);
-        Click(row.Copy);
+        Assert.True(row.Footer.IsVisible);
+        Click(row.Copy.Button);
         Assert.Equal("**Hi** there", Assert.Single(platform.Copied));
+    }
+
+    [Fact]
+    public void Copy_shows_the_views_icon_and_says_Copied_for_a_moment()
+    {
+        using var platform = new PlatformActionsScope();
+        var icon = ImageSource.FromFile("copy.png");
+        var owner = new AiChatView { CopyIcon = icon };
+        var answer = Row<AssistantMessageView>(owner, new AssistantMessageItem("Hi", null, isStreaming: false));
+        var question = Row<UserMessageView>(owner, new UserMessageItem("Who?"));
+
+        foreach (var copy in new[] { answer.Copy, question.Copy })
+        {
+            Assert.Same(icon, copy.IconView.Source);
+            Assert.True(copy.IconView.IsVisible);
+            Assert.Equal("", copy.Button.Text);
+        }
+
+        var seen = new List<(bool Icon, string Text)>();
+        answer.Copy.Button.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(Button.Text))
+            {
+                seen.Add((answer.Copy.IconView.IsVisible, answer.Copy.Button.Text));
+            }
+        };
+
+        Click(answer.Copy.Button);
+
+        Assert.Equal("Hi", Assert.Single(platform.Copied));
+        // The test dispatcher runs the delayed reset at once.
+        Assert.Equal([(false, "Copied"), (true, "")], seen);
+
+        owner.CopyIcon = null;
+        Assert.False(answer.Copy.IconView.IsVisible);
+        Assert.Equal("Copy", answer.Copy.Button.Text);
     }
 
     [Fact]
     public void Copy_without_an_answer_copies_nothing()
     {
         using var platform = new PlatformActionsScope();
-        var row = new AssistantMessageView();
+        var row = new AssistantMessageView(new AiChatView());
 
-        Click(row.Copy);
+        Click(row.Copy.Button);
 
         Assert.Empty(platform.Copied);
     }
@@ -89,14 +124,14 @@ public class ChatRowViewTests
         var row = Row<ReasoningView>(new AiChatView(), item);
         var tap = (TapGestureRecognizer)row.Header.GestureRecognizers[0];
 
-        Assert.Equal("▸ " + ChatStrings.Thinking, row.Header.Text);
+        Assert.Equal("▸ Thinking…", row.Header.Text);
         Assert.False(row.Body.IsVisible);
         Assert.Equal("Because…", row.Body.Text);
         Assert.True(row.Body.IsStreaming);
 
         tap.Command!.Execute(null);
         Assert.True(row.Body.IsVisible);
-        Assert.Equal("▾ " + ChatStrings.Thinking, row.Header.Text);
+        Assert.Equal("▾ Thinking…", row.Header.Text);
 
         tap.Command.Execute(null);
         Assert.False(row.Body.IsVisible);

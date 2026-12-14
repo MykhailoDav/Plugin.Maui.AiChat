@@ -126,4 +126,15 @@ public class DocSamplesTests
             File.Delete(path);
         }
     }
+
+    [Fact]
+    public void Languages()
+    {
+        var chatView = new AiChatView();
+
+        // README: Languages.
+        chatView.Strings = AiChatStrings.Spanish with { Placeholder = "Pregúntame algo" };
+
+        Assert.Equal("Pregúntame algo", chatView.Input.Editor.Placeholder);
+    }
 }

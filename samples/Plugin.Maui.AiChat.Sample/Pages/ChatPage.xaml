@@ -12,7 +12,7 @@
     <ToolbarItem Text="New chat" Command="{Binding NewChatCommand}" AutomationId="NewChat" />
   </ContentPage.ToolbarItems>
 
-  <chat:AiChatView x:Name="Chat" Session="{Binding Session}" AccentColor="{StaticResource Primary}">
+  <chat:AiChatView x:Name="Chat" Session="{Binding Session}" AccentColor="{StaticResource Primary}" ShowTimestamps="True">
     <chat:AiChatView.EmptyView>
       <VerticalStackLayout Padding="24" Spacing="10" VerticalOptions="Center" x:DataType="vm:ChatViewModel"
                            BindingContext="{Binding Source={x:Reference Chat}, Path=BindingContext, x:DataType=chat:AiChatView}">

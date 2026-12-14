@@ -9,7 +9,7 @@ using Plugin.Maui.AiChat.Theming;
 namespace Plugin.Maui.AiChat.Markdown;
 
 /// <summary>The look of rendered Markdown. A null color means the theme's.</summary>
-internal sealed record MarkdownStyle(double FontSize, Color? TextColor, Color? LinkColor);
+internal sealed record MarkdownStyle(double FontSize, Color? TextColor, Color? LinkColor, AiChatStrings Strings);
 
 /// <summary>Turns Markdig blocks into MAUI views: labels with formatted spans, borders, grids and scroll views.</summary>
 internal sealed partial class MarkdownRenderer(MarkdownStyle style)

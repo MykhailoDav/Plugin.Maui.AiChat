@@ -19,8 +19,9 @@ public sealed class AiChatSession : INotifyPropertyChanged
     private static readonly PropertyChangedEventArgs IsBusyChanged = new(nameof(IsBusy));
 
     private readonly List<ChatMessage> _history = [];
-    private readonly ChatItemBuilder _items = new();
+    private readonly ChatItemBuilder _items;
     private readonly IDispatcher? _dispatcher;
+    private readonly TimeProvider _time;
     // Weak, so a view that shows a session kept by a view model can still be collected with its page.
     private readonly WeakEventManager _itemsChanged = new();
     private CancellationTokenSource? _run;
@@ -44,11 +45,13 @@ public sealed class AiChatSession : INotifyPropertyChanged
     {
     }
 
-    internal AiChatSession(IChatClient chatClient, IDispatcher? dispatcher)
+    internal AiChatSession(IChatClient chatClient, IDispatcher? dispatcher, TimeProvider? time = null)
     {
         ArgumentNullException.ThrowIfNull(chatClient);
         ChatClient = chatClient;
         _dispatcher = dispatcher;
+        _time = time ?? TimeProvider.System;
+        _items = new ChatItemBuilder(_time);
         Messages = _history.AsReadOnly();
         _items.Changed += (_, e) => _itemsChanged.HandleEvent(this, e, nameof(ItemsChanged));
     }
@@ -74,7 +77,9 @@ public sealed class AiChatSession : INotifyPropertyChanged
 
     /// <summary>
     /// Gets the history: the user's messages and the model's responses, with tool calls, results and approvals.
-    /// Serialize it with <c>AIJsonUtilities.DefaultOptions</c> and restore it with <see cref="Load"/>.
+    /// Serialize it with <c>AIJsonUtilities.DefaultOptions</c> and restore it with <see cref="Load"/>. Every message the
+    /// session adds has <see cref="ChatMessage.CreatedAt"/>: the time it was sent, or the service's time for a response,
+    /// or the time the response ended when the service gives none.
     /// </summary>
     public IReadOnlyList<ChatMessage> Messages { get; }
 
@@ -119,7 +124,7 @@ public sealed class AiChatSession : INotifyPropertyChanged
         _items.RejectPendingApprovals();
         var contents = _items.TakeAnswers();
         contents.Add(new TextContent(text));
-        return RunAsync(new ChatMessage(ChatRole.User, contents), cancellationToken);
+        return RunAsync(new ChatMessage(ChatRole.User, contents) { CreatedAt = _time.GetUtcNow() }, cancellationToken);
     }
 
     /// <summary>Stops the response in progress. What arrived stays in the conversation.</summary>
@@ -162,7 +167,7 @@ public sealed class AiChatSession : INotifyPropertyChanged
             return Task.CompletedTask;
         }
 
-        return RunAsync(new ChatMessage(ChatRole.User, _items.TakeAnswers()), CancellationToken.None);
+        return RunAsync(new ChatMessage(ChatRole.User, _items.TakeAnswers()) { CreatedAt = _time.GetUtcNow() }, CancellationToken.None);
     }
 
     internal Task RetryAsync()
@@ -277,6 +282,13 @@ public sealed class AiChatSession : INotifyPropertyChanged
         var start = _history.Count;
         _history.AddMessages(updates);
         RemoveUnansweredToolCalls(start, keepApprovalRequests: status == AiChatResponseStatus.Completed);
+
+        // Saved conversations keep when each answer was written, as the view shows it.
+        var now = _time.GetUtcNow();
+        for (var i = start; i < _history.Count; i++)
+        {
+            _history[i].CreatedAt ??= now;
+        }
 
         for (var i = updates.Count - 1; i >= 0; i--)
         {

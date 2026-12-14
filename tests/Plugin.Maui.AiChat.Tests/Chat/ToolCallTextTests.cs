@@ -2,7 +2,6 @@ using System.Globalization;
 using System.Text.Json;
 using Microsoft.Extensions.AI;
 using Plugin.Maui.AiChat.Chat;
-using Plugin.Maui.AiChat.Theming;
 
 namespace Plugin.Maui.AiChat.Tests.Chat;
 
@@ -14,7 +13,7 @@ public class ToolCallTextTests
         Assert.Equal("get_weather", ToolCallText.NameOf(new FunctionCallContent("c", "get_weather")));
         Assert.Equal("search", ToolCallText.NameOf(new McpServerToolCallContent("c", "search", "docs")));
         Assert.Equal("WebSearch", ToolCallText.NameOf(new WebSearchToolCallContent("c")));
-        Assert.Equal(ChatStrings.Tool, ToolCallText.NameOf(new ToolCallContent("c")));
+        Assert.Equal(ToolCallText.GenericToolName, ToolCallText.NameOf(new ToolCallContent("c")));
     }
 
     [Fact]

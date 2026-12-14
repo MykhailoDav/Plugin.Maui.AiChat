@@ -1,7 +1,7 @@
 using Microsoft.Extensions.AI;
+using Microsoft.Maui.Controls.Shapes;
 using Plugin.Maui.AiChat.Controls;
 using Plugin.Maui.AiChat.Tests.TestHelpers;
-using Plugin.Maui.AiChat.Theming;
 
 namespace Plugin.Maui.AiChat.Tests.Controls;
 
@@ -15,9 +15,14 @@ public class AiChatViewTests
         var view = new AiChatView();
 
         Assert.Null(view.Session);
-        Assert.Equal("Message", view.Placeholder);
+        Assert.Null(view.Placeholder);
+        Assert.Same(AiChatStrings.English, view.Strings);
+        Assert.False(view.ShowTimestamps);
         Assert.Equal(Color.FromArgb("#512BD4"), view.AccentColor);
         Assert.Null(view.EmptyView);
+        Assert.Null(view.InputBackgroundColor);
+        Assert.Null(view.CopyIcon);
+        Assert.Equal(Color.FromArgb("#F4F4F5"), view.Input.Field.BackgroundColor);
         Assert.Equal("Message", view.Input.Editor.Placeholder);
         Assert.False(view.Input.Button.IsEnabled);
         Assert.Equal(0.4, view.Input.Button.Opacity);
@@ -43,6 +48,74 @@ public class AiChatViewTests
         Assert.Equal("Ask", view.Input.Editor.Placeholder);
         Assert.Equal(Colors.Teal, view.Input.Button.BackgroundColor);
         Assert.Same(empty, view.List.EmptyView);
+    }
+
+    [Fact]
+    public void Paints_the_message_field_with_its_input_background_until_it_is_cleared()
+    {
+        var view = new AiChatView { InputBackgroundColor = Colors.White };
+        Assert.Equal(Colors.White, view.Input.Field.BackgroundColor);
+
+        view.InputBackgroundColor = Colors.Ivory;
+        Assert.Equal(Colors.Ivory, view.Input.Field.BackgroundColor);
+
+        view.InputBackgroundColor = null;
+        Assert.Equal(Color.FromArgb("#F4F4F5"), view.Input.Field.BackgroundColor);
+    }
+
+    [Fact]
+    public void Frames_the_message_field_with_a_thin_line_and_no_shadow_by_default()
+    {
+        var view = new AiChatView();
+
+        Assert.Null(view.InputShadow);
+        Assert.Equal(1, view.InputBorderWidth);
+        Assert.Equal(-1, view.InputMinimumHeight);
+        Assert.Equal(22, view.InputCornerRadius);
+        Assert.Equal(new CornerRadius(22), Assert.IsType<RoundRectangle>(view.Input.Field.StrokeShape).CornerRadius);
+        Assert.Null(view.Input.Field.Shadow);
+        Assert.Equal(1, view.Input.Field.StrokeThickness);
+        Assert.Equal(-1, view.Input.Field.MinimumHeightRequest);
+        Assert.Equal(new Thickness(0, 0, 0, 2), view.Input.Button.Margin);
+    }
+
+    [Fact]
+    public void Gives_the_message_field_its_shadow_and_border_width()
+    {
+        var shadow = new Shadow { Radius = 8, Opacity = 0.08f };
+        var view = new AiChatView { InputShadow = shadow, InputBorderWidth = 0 };
+
+        Assert.Same(shadow, view.Input.Field.Shadow);
+        Assert.Equal(0, view.Input.Field.StrokeThickness);
+
+        view.InputShadow = null;
+        view.InputBorderWidth = 2;
+        Assert.Null(view.Input.Field.Shadow);
+        Assert.Equal(2, view.Input.Field.StrokeThickness);
+    }
+
+    [Fact]
+    public void Rounds_the_message_field_with_its_corner_radius()
+    {
+        var view = new AiChatView { InputCornerRadius = 16 };
+        Assert.Equal(new CornerRadius(16), Assert.IsType<RoundRectangle>(view.Input.Field.StrokeShape).CornerRadius);
+
+        view.InputCornerRadius = 0;
+        Assert.Equal(new CornerRadius(0), Assert.IsType<RoundRectangle>(view.Input.Field.StrokeShape).CornerRadius);
+    }
+
+    [Fact]
+    public void Centers_Send_in_a_taller_message_field_as_far_from_the_right_as_from_the_bottom()
+    {
+        var view = new AiChatView { InputMinimumHeight = 56 };
+
+        // A 36 button in a 56 field: 10 to the field's edges, of which its padding gives 4 on the right and 2 below.
+        Assert.Equal(56, view.Input.Field.MinimumHeightRequest);
+        Assert.Equal(new Thickness(0, 0, 6, 8), view.Input.Button.Margin);
+
+        view.InputMinimumHeight = 30;
+        Assert.Equal(30, view.Input.Field.MinimumHeightRequest);
+        Assert.Equal(new Thickness(0, 0, 0, 2), view.Input.Button.Margin);
     }
 
     [Fact]
@@ -79,13 +152,13 @@ public class AiChatViewTests
         Assert.Equal("Hi", session.Messages[0].Text);
         Assert.Equal(ChatInputBar.StopGlyph, button.Text);
         Assert.True(button.IsEnabled);
-        Assert.Equal(ChatStrings.Stop, SemanticProperties.GetDescription(button));
+        Assert.Equal("Stop", SemanticProperties.GetDescription(button));
 
         Click(button);
 
         Assert.False(session.IsBusy);
         Assert.Equal(ChatInputBar.SendGlyph, button.Text);
-        Assert.Equal(ChatStrings.Send, SemanticProperties.GetDescription(button));
+        Assert.Equal("Send", SemanticProperties.GetDescription(button));
     }
 
     [Fact]

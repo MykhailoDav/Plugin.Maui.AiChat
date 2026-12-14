@@ -8,8 +8,10 @@ namespace Plugin.Maui.AiChat.Chat;
 /// updates while a response streams. Both paths go through <see cref="Apply"/>, so a restored conversation looks the
 /// same as it did live.
 /// </summary>
-internal sealed class ChatItemBuilder
+internal sealed class ChatItemBuilder(TimeProvider? time = null)
 {
+    private readonly TimeProvider _time = time ?? TimeProvider.System;
+
     internal ObservableCollection<ChatItem> Items { get; } = [];
 
     /// <summary>Raised when a row is added or its text grows, so the view can follow the end.</summary>
@@ -27,7 +29,7 @@ internal sealed class ChatItemBuilder
         var fromUser = message.Role == ChatRole.User;
         if (fromUser && message.Text.Length > 0)
         {
-            Add(new UserMessageItem(message.Text));
+            Add(new UserMessageItem(message.Text, message.CreatedAt));
         }
 
         foreach (var content in message.Contents)
@@ -35,7 +37,7 @@ internal sealed class ChatItemBuilder
             if (!(fromUser && content is TextContent))
             {
                 // The message itself is the key: two loaded messages never merge into one row.
-                Apply(content, message, streaming: false);
+                Apply(content, message, streaming: false, message.CreatedAt);
             }
         }
     }
@@ -44,18 +46,27 @@ internal sealed class ChatItemBuilder
     {
         foreach (var content in update.Contents)
         {
-            Apply(content, update.MessageId, streaming: true);
+            Apply(content, update.MessageId, streaming: true, update.CreatedAt);
         }
     }
 
-    /// <summary>Ends a response: text stops streaming, and tool calls that never finished are canceled.</summary>
+    /// <summary>
+    /// Ends a response: text stops streaming, with the time it ended when the service sent none, and tool calls that never
+    /// finished are canceled.
+    /// </summary>
     internal void End(AiChatResponseStatus status, Exception? error)
     {
+        var now = _time.GetUtcNow();
         foreach (var item in Items)
         {
             switch (item)
             {
                 case StreamedTextItem text:
+                    if (text.IsStreaming)
+                    {
+                        text.CreatedAt ??= now;
+                    }
+
                     text.IsStreaming = false;
                     break;
                 case ToolCallItem { Status: ToolCallStatus.Running } tool:
@@ -123,7 +134,7 @@ internal sealed class ChatItemBuilder
 
     internal void Clear() => Items.Clear();
 
-    private void Apply(AIContent content, object? messageKey, bool streaming)
+    private void Apply(AIContent content, object? messageKey, bool streaming, DateTimeOffset? createdAt)
     {
         if (content is not TextReasoningContent && Items.Count > 0 && Items[^1] is ReasoningItem reasoning)
         {
@@ -133,10 +144,10 @@ internal sealed class ChatItemBuilder
         switch (content)
         {
             case TextContent { Text.Length: > 0 } text:
-                AppendText(text.Text, messageKey, streaming, static (t, key, s) => new AssistantMessageItem(t, key, s));
+                AppendText(text.Text, messageKey, streaming, createdAt, static (t, key, s, at) => new AssistantMessageItem(t, key, s, at));
                 break;
             case TextReasoningContent { Text.Length: > 0 } thought:
-                AppendText(thought.Text, messageKey, streaming, static (t, key, s) => new ReasoningItem(t, key, s));
+                AppendText(thought.Text, messageKey, streaming, createdAt, static (t, key, s, at) => new ReasoningItem(t, key, s, at));
                 break;
             case ToolApprovalRequestContent request:
                 var awaiting = FindTool(request.ToolCall.CallId) ?? AddTool(request.ToolCall);
@@ -158,7 +169,8 @@ internal sealed class ChatItemBuilder
         }
     }
 
-    private void AppendText<TItem>(string text, object? messageKey, bool streaming, Func<string, object?, bool, TItem> create)
+    private void AppendText<TItem>(
+        string text, object? messageKey, bool streaming, DateTimeOffset? createdAt, Func<string, object?, bool, DateTimeOffset?, TItem> create)
         where TItem : StreamedTextItem
     {
         if (Items.Count > 0 && Items[^1] is TItem last && last.IsStreaming == streaming && Equals(last.MessageKey, messageKey))
@@ -168,7 +180,7 @@ internal sealed class ChatItemBuilder
         }
         else
         {
-            Add(create(text, messageKey, streaming));
+            Add(create(text, messageKey, streaming, createdAt));
         }
     }
 

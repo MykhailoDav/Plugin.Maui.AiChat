@@ -4,6 +4,28 @@ All notable changes to this package are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- `AiChatStrings`, the view's texts and date formats, in English, Spanish, Portuguese, French and German.
+  `AiChatView.Strings` and `MarkdownView.Strings` follow the device's language by default; set one of the built-in
+  languages or change texts with `with`.
+- Copy on the user's messages (`AiChatCopyQuestion`).
+- `AiChatView.ShowTimestamps`: questions and answers show when they were sent (`10:15`, `Yesterday 18:40`, `Mon 18:40`,
+  `Nov 24`, `Nov 24, 2025`). The session sets `ChatMessage.CreatedAt` on the messages it adds, so saved conversations
+  keep the times.
+- `AiChatView.InputBackgroundColor`, the background of the message field.
+- `AiChatView.InputBorderWidth`, `InputShadow`, `InputMinimumHeight` and `InputCornerRadius`: a message field without
+  its line, with a shadow, or as tall and as round as the app's other fields. Send stays centered on the least height.
+- `AiChatView.CopyIcon`: the Copy buttons under messages show an icon instead of the text, and still say "Copied" for a
+  moment after copying.
+
+### Changed
+
+- **Breaking:** `AiChatView.Placeholder` is `null` by default and then shows `Strings.Placeholder`. The view's texts
+  follow the device's language instead of always being English.
+
 ## [1.1.0] - 2026-12-11
 
 ### Added

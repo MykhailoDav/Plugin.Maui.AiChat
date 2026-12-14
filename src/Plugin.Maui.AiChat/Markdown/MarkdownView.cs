@@ -1,3 +1,4 @@
+using System.Globalization;
 using Markdig.Syntax;
 using Plugin.Maui.AiChat.Markdown;
 
@@ -34,6 +35,12 @@ public class MarkdownView : ContentView
     public static readonly BindableProperty FontSizeProperty = BindableProperty.Create(
         nameof(FontSize), typeof(double), typeof(MarkdownView), 16d, propertyChanged: OnStyleChanged,
         validateValue: static (_, value) => value is double size && double.IsFinite(size) && size > 0);
+
+    /// <summary>Identifies the <see cref="Strings"/> bindable property.</summary>
+    public static readonly BindableProperty StringsProperty = BindableProperty.Create(
+        nameof(Strings), typeof(AiChatStrings), typeof(MarkdownView), null, propertyChanged: OnStyleChanged,
+        validateValue: static (_, value) => value is not null,
+        defaultValueCreator: static _ => AiChatStrings.ForCulture(CultureInfo.CurrentUICulture));
 
     // While text streams, renders wait this long so the tokens in between share one: a render and the layout pass it
     // starts cost more than a token's worth of time on slower Android devices.
@@ -94,6 +101,16 @@ public class MarkdownView : ContentView
         set => SetValue(FontSizeProperty, value);
     }
 
+    /// <summary>
+    /// Gets or sets the texts of the view: the Copy button of code blocks. The default is
+    /// <see cref="AiChatStrings.ForCulture"/> of <see cref="CultureInfo.CurrentUICulture"/>. Null is ignored.
+    /// </summary>
+    public AiChatStrings Strings
+    {
+        get => (AiChatStrings)GetValue(StringsProperty);
+        set => SetValue(StringsProperty, value);
+    }
+
     internal IList<IView> Blocks => _blocks.Children;
 
     private static void OnContentChanged(BindableObject bindable, object oldValue, object newValue)
@@ -136,7 +153,7 @@ public class MarkdownView : ContentView
             text = StreamingMarkdown.Heal(text);
         }
 
-        var renderer = _renderer ??= new MarkdownRenderer(new MarkdownStyle(FontSize, TextColor, LinkColor));
+        var renderer = _renderer ??= new MarkdownRenderer(new MarkdownStyle(FontSize, TextColor, LinkColor, Strings));
         var document = Markdig.Markdown.Parse(text, MarkdownRenderer.Pipeline);
         var index = 0;
         for (var i = 0; i < document.Count; i++)
