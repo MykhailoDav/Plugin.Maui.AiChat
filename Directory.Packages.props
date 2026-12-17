@@ -18,17 +18,17 @@
 
   <ItemGroup Label="Apps">
     <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.2" />
-    <PackageVersion Include="Microsoft.Extensions.AI" Version="11.0.1" />
-    <PackageVersion Include="Microsoft.Extensions.AI.OpenAI" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.Extensions.AI" Version="11.1.0" />
+    <PackageVersion Include="Microsoft.Extensions.AI.OpenAI" Version="11.1.0" />
   </ItemGroup>
 
   <ItemGroup Label="Unit tests">
-    <PackageVersion Include="xunit.v3" Version="4.0.3" />
+    <PackageVersion Include="xunit.v3" Version="4.0.4" />
     <PackageVersion Include="coverlet.MTP" Version="10.1.1" />
     <!-- The clients the doc samples use, so the samples keep compiling. -->
     <PackageVersion Include="OllamaSharp" Version="5.5.2" />
-    <PackageVersion Include="Anthropic" Version="13.17.0" />
-    <PackageVersion Include="Google.GenAI" Version="2.3.0" />
+    <PackageVersion Include="Anthropic" Version="13.19.0" />
+    <PackageVersion Include="Google.GenAI" Version="2.5.0" />
   </ItemGroup>
 
   <ItemGroup Label="Engineering">
